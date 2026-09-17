@@ -53,6 +53,7 @@
     #counter b { color: #FFDD00; font-weight: 600; }
 
     .nav-center { display: flex; align-items: center; gap: 10px; }
+    .mobile-controls { display: none; gap: 8px; }
 
     .control-btn {
       display: flex; align-items: center; justify-content: center;
@@ -222,6 +223,12 @@
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+    @media (max-width: 400px) {
+      nav h1 { font-size: 16px; }
+      .control-btn { width: 32px; height: 32px; font-size: 14px; }
+      .mobile-controls { gap: 6px; }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
       .putter-card:hover { transform: none; }
@@ -237,12 +244,44 @@
       }
       .putter-card { contain-intrinsic-size: 150px; }
       .search-input { width: 100%; }
+      .mobile-controls { display: flex; }
+      /* Kept in flow and collapsed by height so it can animate — display
+         can't transition. visibility is delayed until the slide finishes
+         so the input isn't tabbable while hidden. */
       .nav-center {
-        display: none;
-        margin-top: 10px;
+        width: 100%;
+        max-height: 0;
+        margin-top: 0;
+        opacity: 0;
+        overflow: hidden;
+        visibility: hidden;
+        transition: max-height 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                    margin-top 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                    opacity 0.16s ease,
+                    visibility 0s linear 0.24s;
       }
-      .nav-center.expanded { display: flex; }
-      .nav-center .control-btn { flex: none; }
+      .nav-center.expanded {
+        max-height: 80px;
+        margin-top: 10px;
+        opacity: 1;
+        visibility: visible;
+        transition: max-height 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                    margin-top 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                    opacity 0.2s ease 0.04s,
+                    visibility 0s;
+      }
+      /* mode buttons live in .mobile-controls at this width */
+      .nav-center #randomBtn,
+      .nav-center #seqBtn,
+      .nav-center #newestBtn { display: none; }
+      .nav-top { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
+      /* .nav-center sits between the title and the buttons in the DOM and
+         takes a full-width line, so reorder to keep the buttons on row one
+         and drop the search bar below both. */
+      .nav-top > div:first-child { flex: 1 1 0; min-width: 0; order: 1; }
+      .mobile-controls { order: 2; flex: 0 0 auto; }
+      .nav-center { order: 3; flex: 0 0 100%; }
+      .control-btn { width: 36px; height: 36px; font-size: 16px; }
       .card-model { font-size: 11px; -webkit-line-clamp: 1; }
       .chips-wrap { margin-top: 10px; }
       .chips { padding-right: 4px; }
@@ -250,8 +289,21 @@
       .chips.expanded { max-height: 34vh; }
     }
     @media (min-width: 769px) {
-      #searchToggleBtn { display: none; }
+      .mobile-controls { display: none; }
       .nav-center { display: flex !important; }
+
+      /* The bar spans the viewport so its background and border do, but
+         its contents match the gallery: 1800px cap, 20px inset. Same
+         box-sizing, so the title and buttons line up with the card edges. */
+      nav { padding-left: 0; padding-right: 0; }
+      .nav-top,
+      .chips-wrap {
+        max-width: 1800px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 20px;
+        padding-right: 20px;
+      }
     }
   </style>
 </head>
@@ -261,7 +313,7 @@
       <div>
         <h1>Endless Scotty Gallery</h1>
         <h5>Created by <a class="byline-link"
-          href="https://discord.com/users/517856488652275714"
+          href="https://discord.com/users/YOUR_USER_ID"
           target="_blank" rel="noopener">@endlessloop</a></h5>
         <div id="counter">Loading registry…</div>
       </div>
@@ -271,8 +323,14 @@
                autocomplete="off" spellcheck="false">
         <button class="control-btn" id="randomBtn" title="Random order">🎲</button>
         <button class="control-btn active" id="seqBtn" title="Sequential order">🔢</button>
+        <button class="control-btn" id="newestBtn" title="Newest first">🆕</button>
       </div>
-      <button class="control-btn" id="searchToggleBtn" title="Search">🔍</button>
+      <div class="mobile-controls">
+        <button class="control-btn" id="searchToggleBtn" title="Search">🔍</button>
+        <button class="control-btn" id="randomBtnM" title="Random order">🎲</button>
+        <button class="control-btn active" id="seqBtnM" title="Sequential order">🔢</button>
+        <button class="control-btn" id="newestBtnM" title="Newest first">🆕</button>
+      </div>
     </div>
     <div class="chips-wrap">
       <div class="chips" id="chips"></div>
@@ -290,6 +348,12 @@
 'use strict';
 
 const MEDIA   = 'https://media.scottycameron.com/images/authentication/putters/';
+
+// COAs the scrape hasn't reached yet. These have no model, notes, or known
+// variants, so they fall back to the old behaviour: try a/b/c, hide on
+// failure. Fold them into gallery.bin by scraping the gap, then delete this.
+const BLIND_RANGES = [[75997, 78000]];
+const EXTRA_COAS   = [84437];
 const BATCH   = 30;
 const CHIPS   = ['009','GSS','Rat','Lefty','Timeless','Masterful','Teryllium',
                  'Cameron & Co','Button Back','Oil Can','Hand Stamped',
@@ -304,14 +368,13 @@ const el = {
   more:    document.getElementById('moreBtn'),
   clear:   document.getElementById('clearBtn'),
   actions: document.getElementById('chipActions'),
-  random:  document.getElementById('randomBtn'),
-  seq:     document.getElementById('seqBtn'),
   toggle:  document.getElementById('searchToggleBtn'),
   center:  document.getElementById('navCenter'),
 };
 
 // ---------------------------------------------------------------- state
-let COAS = [];            // every populated COA number, ascending
+let COAS = [];            // every COA the gallery will show, ascending
+let INDEXED_COUNT = 0;    // how many of those came from gallery.bin
 let MASK = new Uint8Array(0);  // variant bits, indexed by COA number
 let filterSets = null;    // name -> Set(coa)
 let index = null;         // { coas, hay, models, modelOf } once loaded
@@ -329,13 +392,16 @@ const full  = (n, v) => `${MEDIA}${pad(n)}${v}.jpg`;
 const detailsURL = n =>
   `https://www.scottycameron.com/legacy-site/authentication/registry/Details.aspx?rn=${pad(n)}`;
 
+function isIndexed(coa) { return coa < MASK.length && (MASK[coa] & 1); }
+
 function variantsOf(coa) {
+  if (!isIndexed(coa)) return ['a', 'b', 'c'];   // unknown: try them all
   const m = MASK[coa] >> 1;
   const v = [];
   if (m & 1) v.push('a');
   if (m & 2) v.push('b');
   if (m & 4) v.push('c');
-  return v.length ? v : ['a'];
+  return v.length ? v : ['a', 'b', 'c'];
 }
 
 function undelta(arr) {
@@ -351,6 +417,11 @@ async function loadGallery() {
   MASK = new Uint8Array(buf);
   COAS = [];
   for (let i = 0; i < MASK.length; i++) if (MASK[i] & 1) COAS.push(i);
+  INDEXED_COUNT = COAS.length;
+  for (const [lo, hi] of BLIND_RANGES)
+    for (let i = Math.max(lo, MASK.length); i <= hi; i++) COAS.push(i);
+  for (const n of EXTRA_COAS) if (!isIndexed(n)) COAS.push(n);
+  COAS.sort((a, b) => a - b);
 }
 
 async function loadFilters() {
@@ -476,8 +547,8 @@ async function apply() {
   const m = raw.match(coaPattern);
   if (m && !active.size) {
     const n = parseInt(m[1], 10);
-    if (MASK[n] & 1) return showOne(n);
-    if (n > 0 && n < MASK.length) return showEmpty(`No putter registered at ${pad(n)}.`);
+    if (isIndexed(n) || COAS.includes(n)) return showOne(n);
+    if (n > 0) return showEmpty(`No putter registered at ${pad(n)}.`);
   }
 
   const restrict = filterIntersection();
@@ -499,6 +570,7 @@ async function apply() {
   }
 
   if (sort === 'random') shuffle(result);
+  else if (sort === 'newest') result.reverse();
   view = result;
   cursor = 0;
   el.gallery.innerHTML = '';
@@ -612,8 +684,8 @@ function showEmpty(title, hint) {
 function updateCounter(n, filtered) {
   el.status.className = 'status';
   el.counter.innerHTML = filtered
-    ? `<b>${n.toLocaleString()}</b> of ${COAS.length.toLocaleString()} putters`
-    : `<b>${COAS.length.toLocaleString()}</b> putters in the registry`;
+    ? `<b>${n.toLocaleString()}</b> of ${INDEXED_COUNT.toLocaleString()} putters`
+    : `<b>${INDEXED_COUNT.toLocaleString()}</b> putters in the registry`;
 }
 
 // --------------------------------------------------------- observers
@@ -655,22 +727,56 @@ el.search.addEventListener('input', e => {
 });
 el.search.addEventListener('focus', loadIndex, { once: true });
 
-el.random.onclick = () => {
-  sort = 'random';
-  el.random.classList.add('active');
-  el.seq.classList.remove('active');
+const MODES = { random: ['randomBtn','randomBtnM'],
+                seq:    ['seqBtn','seqBtnM'],
+                newest: ['newestBtn','newestBtnM'] };
+
+function setMode(mode) {
+  sort = mode;
+  for (const [name, ids] of Object.entries(MODES))
+    for (const id of ids)
+      document.getElementById(id).classList.toggle('active', name === mode);
   apply();
-};
-el.seq.onclick = () => {
-  sort = 'seq';
-  el.seq.classList.add('active');
-  el.random.classList.remove('active');
-  apply();
-};
-el.toggle.onclick = () => {
-  el.center.classList.toggle('expanded');
-  if (el.center.classList.contains('expanded')) el.search.focus();
-};
+}
+
+for (const [name, ids] of Object.entries(MODES))
+  for (const id of ids)
+    document.getElementById(id).onclick = () => setMode(name);
+function setSearchOpen(open) {
+  el.center.classList.toggle('expanded', open);
+  if (open) el.search.focus(); else el.search.blur();
+  measureNav();
+}
+
+// ResizeObserver tracks the nav through the slide; this catches the last
+// frame so the grid doesn't settle a pixel or two off.
+el.center.addEventListener('transitionend', e => {
+  if (e.propertyName === 'max-height') measureNav();
+});
+
+el.toggle.onclick = () =>
+  setSearchOpen(!el.center.classList.contains('expanded'));
+
+// Tapping anywhere outside collapses the bar — unless something has been
+// typed, since hiding an active query would leave results on screen with
+// no visible way to edit or clear them.
+document.addEventListener('pointerdown', e => {
+  if (!el.center.classList.contains('expanded')) return;
+  if (el.center.contains(e.target) || el.toggle.contains(e.target)) return;
+  if (el.search.value.trim()) return;
+  setSearchOpen(false);
+});
+
+el.search.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (el.search.value) {          // first Escape clears
+    el.search.value = '';
+    query = '';
+    apply();
+  } else {                        // second collapses
+    setSearchOpen(false);
+  }
+});
 
 // -------------------------------------------------------------- boot
 (async function init() {
@@ -693,5 +799,10 @@ el.toggle.onclick = () => {
   }
 })();
 </script>
+
+<!-- Cloudflare Web Analytics -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon='{"token": "56865ab8bf0345af8ba01e110bb6a8fa"}'></script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
