@@ -4,12 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Endless Scotty Gallery</title>
+
+  <link rel="preconnect" href="https://media.scottycameron.com" crossorigin>
+  <link rel="dns-prefetch" href="https://media.scottycameron.com">
+  <link rel="preload" href="data/gallery.bin" as="fetch" crossorigin>
+
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -17,186 +18,135 @@
       color: #fff;
     }
 
-    /* Navigation */
+    /* ---------------------------------------------------------- nav */
     nav {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
+      max-height: 100vh;
+      overflow-y: auto;
       background: #000;
-      padding: 20px 40px;
+      padding: 16px 40px;
       z-index: 1000;
       border-bottom: 1px solid #222;
+    }
+
+    .nav-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 20px;
     }
 
-    nav h1 {
-      font-size: 24px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-    }
+    nav h1 { font-size: 22px; font-weight: 600; letter-spacing: 0.5px; }
+    nav h5 { font-size: 11px; font-weight: 400; color: #666; letter-spacing: 0.5px; }
 
-    .nav-left {
-      flex: 1;
+    .byline-link {
+      color: #888;
+      text-decoration: none;
+      border-bottom: 1px solid #333;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
+    .byline-link:hover { color: #FFDD00; border-color: #FFDD00; }
+    .byline-link:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
 
-    .nav-center {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    #counter { font-size: 13px; color: #666; margin-top: 4px; }
+    #counter b { color: #FFDD00; font-weight: 600; }
+
+    .nav-center { display: flex; align-items: center; gap: 10px; }
 
     .control-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 40px;
-      height: 40px;
-      background: #1a1a1a;
-      color: #fff;
-      text-decoration: none;
-      border: 1px solid #333;
-      border-radius: 8px;
-      font-size: 18px;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      display: flex; align-items: center; justify-content: center;
+      width: 40px; height: 40px;
+      background: #1a1a1a; color: #fff;
+      border: 1px solid #333; border-radius: 8px;
+      font-size: 18px; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
-
-    .control-btn:hover {
-      background: #252525;
-      border-color: #444;
-      transform: translateY(-2px);
-    }
-
-    .control-btn.active {
-      background: #252525;
-      border-color: #FFDD00;
-    }
+    .control-btn:hover { background: #252525; border-color: #444; }
+    .control-btn.active { background: #252525; border-color: #FFDD00; }
+    .control-btn:focus-visible,
+    .search-input:focus-visible,
+    .chip:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
 
     .search-input {
-      width: 140px;
-      height: 40px;
-      padding: 0 12px;
-      background: #1a1a1a;
-      border: 1px solid #333;
-      border-radius: 8px;
-      color: #fff;
-      font-size: 13px;
-      transition: all 0.2s ease;
+      width: 260px; height: 40px; padding: 0 12px;
+      background: #1a1a1a; border: 1px solid #333; border-radius: 8px;
+      color: #fff; font-size: 13px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .search-input:focus { outline: none; border-color: #FFDD00; background: #252525; }
+    .search-input::placeholder { color: #666; }
+
+    /* ------------------------------------------------------- chips */
+    /* Collapsed, the row scrolls sideways so every chip stays reachable at
+       any width. Expanded, it wraps and shows all of them at once. */
+    .chips-wrap {
+      margin-top: 12px;
     }
 
-    .search-input:focus {
-      outline: none;
-      border-color: #FFDD00;
-      background: #252525;
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chips.expanded {
+      flex-wrap: wrap;
+      overflow-x: visible;
+      max-height: 40vh;
+      overflow-y: auto;
     }
 
-    .search-input::placeholder {
-      color: #666;
+    .chip-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    [hidden] { display: none !important; }
+
+    .chip {
+      background: #141414; color: #bbb;
+      border: 1px solid #2a2a2a; border-radius: 999px;
+      padding: 5px 12px; font-size: 12px; cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .chip:hover { background: #1f1f1f; color: #fff; }
+    .chip.on { background: #FFDD00; border-color: #FFDD00; color: #000; font-weight: 600; }
+    .chip .n { opacity: 0.55; margin-left: 5px; font-variant-numeric: tabular-nums; }
+    .chip.on .n { opacity: 0.6; }
+
+    /* Inverted against the chips — dark text on light — so the controls
+       read as a different kind of thing than the filters above them. */
+    .chip--more,
+    .chip--clear {
+      background: #e8e8e8;
+      border-color: #e8e8e8;
+      color: #0a0a0a;
+      font-weight: 600;
+    }
+    .chip--more:hover,
+    .chip--clear:hover {
+      background: #fff;
+      border-color: #fff;
+      color: #000;
     }
 
-    /* Gallery Grid */
+    /* ----------------------------------------------------- gallery */
     .gallery {
-      margin-top: 80px;
       padding: 20px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 20px;
       max-width: 1800px;
-      margin-left: auto;
-      margin-right: auto;
+      margin: 0 auto;
     }
 
-    @media (max-width: 768px) {
-      .gallery {
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-        gap: 12px;
-        padding: 12px;
-        margin-top: 70px;
-      }
-
-      nav {
-        padding: 15px 20px;
-        flex-direction: column;
-        gap: 0;
-      }
-
-      nav h1 {
-        font-size: 18px;
-      }
-
-      .nav-left {
-        width: 100%;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-
-      .nav-left > div:first-child {
-        flex: 1;
-      }
-
-      #counter {
-        margin-top: 2px !important;
-      }
-
-      .nav-center {
-        width: 100%;
-        margin-top: 10px;
-        display: none;
-      }
-
-      .nav-center.expanded {
-        display: flex;
-      }
-
-      /* Hide desktop buttons on mobile */
-      .nav-center #randomBtn,
-      .nav-center #sequentialBtn,
-      .nav-center #newestBtn {
-        display: none;
-      }
-
-      .mobile-controls {
-        display: flex;
-        gap: 8px;
-      }
-
-      .control-btn {
-        width: 36px;
-        height: 36px;
-        font-size: 16px;
-      }
-
-      .search-input {
-        width: 100%;
-        height: 36px;
-        font-size: 12px;
-      }
-
-      #searchToggleBtn {
-        display: flex !important;
-      }
-    }
-
-    @media (min-width: 769px) {
-      #searchToggleBtn {
-        display: none !important;
-      }
-      
-      .mobile-controls {
-        display: none;
-      }
-      
-      .nav-center {
-        display: flex !important;
-      }
-    }
-
-    /* Putter Card */
     .putter-card {
       position: relative;
       aspect-ratio: 1;
@@ -204,520 +154,544 @@
       border-radius: 8px;
       overflow: hidden;
       cursor: pointer;
+      /* Skips render work for offscreen cards — the single biggest win
+         once a few thousand are in the DOM. */
+      content-visibility: auto;
+      contain-intrinsic-size: 280px;
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
-    .putter-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    }
+    .putter-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
 
     .putter-card img {
-      width: 100%;
-      height: 100%;
+      width: 100%; height: 100%;
       object-fit: cover;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.25s ease;
     }
+    .putter-card img.loaded { opacity: 1; }
+    .putter-card.dead { display: none; }
 
-    .putter-card img.loaded {
-      opacity: 1;
-    }
-
-    .putter-card.error {
-      display: none;
-    }
-
-    /* Skeleton Loader */
     .skeleton {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: linear-gradient(
-        90deg,
-        #1a1a1a 0%,
-        #252525 50%,
-        #1a1a1a 100%
-      );
+      position: absolute; inset: 0;
+      background: linear-gradient(90deg, #1a1a1a 0%, #252525 50%, #1a1a1a 100%);
       background-size: 200% 100%;
       animation: loading 1.5s ease-in-out infinite;
     }
-
-    .putter-card img.loaded ~ .skeleton,
-    .putter-card img.error ~ .skeleton {
-      display: none;
-    }
-
+    .putter-card img.loaded ~ .skeleton { display: none; }
     @keyframes loading {
-      0% {
-        background-position: 200% 0;
-      }
-      100% {
-        background-position: -200% 0;
-      }
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
     }
 
-    /* COA Badge */
-    .coa-badge {
-      position: absolute;
-      bottom: 8px;
-      left: 8px;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(10px);
-      padding: 4px 10px;
-      border-radius: 4px;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.5px;
-      opacity: 1;
-      transition: opacity 0.2s ease;
+    .card-meta {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 22px 10px 8px;
+      background: linear-gradient(to top, rgba(0,0,0,0.92), rgba(0,0,0,0));
+      pointer-events: none;
+    }
+    .card-model {
+      font-size: 12px; line-height: 1.25; font-weight: 500;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-coa {
+      font-size: 10px; color: #FFDD00;
+      letter-spacing: 0.6px; margin-top: 3px;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Loading Indicator */
-    .loading-more {
+    mark { background: rgba(255,221,0,0.28); color: inherit; border-radius: 2px; }
+
+    /* -------------------------------------------------- status row */
+    .status {
       text-align: center;
-      padding: 40px;
+      padding: 40px 20px;
       color: #666;
       font-size: 14px;
     }
+    .status.empty { padding-top: 80px; }
+    .status.empty strong { color: #fff; display: block; font-size: 17px; margin-bottom: 8px; font-weight: 500; }
 
     .spinner {
       display: inline-block;
-      width: 20px;
-      height: 20px;
-      border: 2px solid #333;
-      border-top-color: #666;
+      width: 18px; height: 18px;
+      border: 2px solid #333; border-top-color: #FFDD00;
       border-radius: 50%;
       animation: spin 0.6s linear infinite;
-      margin-right: 8px;
+      vertical-align: -4px; margin-right: 8px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .putter-card:hover { transform: none; }
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    /* ------------------------------------------------------ mobile */
+    @media (max-width: 768px) {
+      nav { padding: 12px 16px; }
+      nav h1 { font-size: 17px; }
+      .gallery {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px; padding: 10px;
+      }
+      .putter-card { contain-intrinsic-size: 150px; }
+      .search-input { width: 100%; }
+      .nav-center {
+        display: none;
+        margin-top: 10px;
+      }
+      .nav-center.expanded { display: flex; }
+      .nav-center .control-btn { flex: none; }
+      .card-model { font-size: 11px; -webkit-line-clamp: 1; }
+      .chips-wrap { margin-top: 10px; }
+      .chips { padding-right: 4px; }
+      .chip { padding: 6px 11px; }   /* easier tap target */
+      .chips.expanded { max-height: 34vh; }
+    }
+    @media (min-width: 769px) {
+      #searchToggleBtn { display: none; }
+      .nav-center { display: flex !important; }
     }
   </style>
 </head>
 <body>
   <nav>
-    <div class="nav-left">
+    <div class="nav-top">
       <div>
         <h1>Endless Scotty Gallery</h1>
-        <h5>Created by @endlessloop</h5>
-        <div id="counter" style="font-size: 14px; color: #666; margin-top: 4px;">Loading...</div>
+        <h5>Created by <a class="byline-link"
+          href="https://discord.com/users/517856488652275714"
+          target="_blank" rel="noopener">@endlessloop</a></h5>
+        <div id="counter">Loading registry…</div>
       </div>
-      <div class="mobile-controls">
-        <button class="control-btn" id="searchToggleBtn" title="Search">🔍</button>
-        <button class="control-btn" id="randomBtnMobile" title="Random order">🎲</button>
-        <button class="control-btn" id="sequentialBtnMobile" title="Sequential order">🔢</button>
-        <button class="control-btn" id="newestBtnMobile" title="Newest first">🆕</button>
+      <div class="nav-center" id="navCenter">
+        <input type="text" class="search-input" id="search"
+               placeholder="Search models and notes, or a COA #"
+               autocomplete="off" spellcheck="false">
+        <button class="control-btn" id="randomBtn" title="Random order">🎲</button>
+        <button class="control-btn active" id="seqBtn" title="Sequential order">🔢</button>
       </div>
+      <button class="control-btn" id="searchToggleBtn" title="Search">🔍</button>
     </div>
-    <div class="nav-center" id="navCenter">
-      <input 
-        type="text" 
-        class="search-input" 
-        id="coaSearch" 
-        placeholder="Search COA # (e.g. A034430)"
-        maxlength="7"
-      >
-      <button class="control-btn" id="randomBtn" title="Random order">🎲</button>
-      <button class="control-btn" id="sequentialBtn" title="Sequential order">🔢</button>
-      <button class="control-btn" id="newestBtn" title="Newest first">🆕</button>
+    <div class="chips-wrap">
+      <div class="chips" id="chips"></div>
+      <div class="chip-actions" id="chipActions" hidden>
+        <button class="chip chip--more" id="moreBtn" hidden>Show all filters</button>
+        <button class="chip chip--clear" id="clearBtn" hidden>Clear filters</button>
+      </div>
     </div>
   </nav>
 
   <div class="gallery" id="gallery"></div>
+  <div class="status" id="status"></div>
 
-  <div class="loading-more" id="loadingIndicator">
-    <span class="spinner"></span>
-    Loading more putters...
-  </div>
+<script>
+'use strict';
 
-  <script>
-    // Configuration - Two separate ranges
-    const COA_RANGES = [
-      { start: 1, end: 78000 },
-      { start: 84437, end: 84437 }
-    ];
-    const BATCH_SIZE = 60;
-    const IMAGE_VARIANTS = ['a', 'b', 'c'];
-    
-    // Generate array of all valid COA numbers
-    function generateAllCOAs() {
-      const coas = [];
-      COA_RANGES.forEach(range => {
-        for (let i = range.start; i <= range.end; i++) {
-          coas.push(i);
-        }
-      });
-      return coas;
-    }
-    
-    // Generate shuffled array of COA numbers
-    function generateShuffledCOAs() {
-      const coas = generateAllCOAs();
-      
-      // Fisher-Yates shuffle
-      for (let i = coas.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [coas[i], coas[j]] = [coas[j], coas[i]];
+const MEDIA   = 'https://media.scottycameron.com/images/authentication/putters/';
+const BATCH   = 30;
+const CHIPS   = ['009','GSS','Rat','Lefty','Timeless','Masterful','Teryllium',
+                 'Cameron & Co','Button Back','Oil Can','Hand Stamped',
+                 'Headcover','Welded','Prototype'];
+
+const el = {
+  gallery: document.getElementById('gallery'),
+  status:  document.getElementById('status'),
+  counter: document.getElementById('counter'),
+  search:  document.getElementById('search'),
+  chips:   document.getElementById('chips'),
+  more:    document.getElementById('moreBtn'),
+  clear:   document.getElementById('clearBtn'),
+  actions: document.getElementById('chipActions'),
+  random:  document.getElementById('randomBtn'),
+  seq:     document.getElementById('seqBtn'),
+  toggle:  document.getElementById('searchToggleBtn'),
+  center:  document.getElementById('navCenter'),
+};
+
+// ---------------------------------------------------------------- state
+let COAS = [];            // every populated COA number, ascending
+let MASK = new Uint8Array(0);  // variant bits, indexed by COA number
+let filterSets = null;    // name -> Set(coa)
+let index = null;         // { coas, hay, models, modelOf } once loaded
+let indexLoading = null;
+
+let view = [];            // COA numbers currently being shown
+let cursor = 0;
+let sort = 'seq';
+let active = new Set();   // active filter names
+let query = '';
+
+const pad = n => 'A' + String(n).padStart(6, '0');
+const thumb = (n, v) => `${MEDIA}${pad(n)}${v}_tn.jpg`;
+const full  = (n, v) => `${MEDIA}${pad(n)}${v}.jpg`;
+const detailsURL = n =>
+  `https://www.scottycameron.com/legacy-site/authentication/registry/Details.aspx?rn=${pad(n)}`;
+
+function variantsOf(coa) {
+  const m = MASK[coa] >> 1;
+  const v = [];
+  if (m & 1) v.push('a');
+  if (m & 2) v.push('b');
+  if (m & 4) v.push('c');
+  return v.length ? v : ['a'];
+}
+
+function undelta(arr) {
+  const out = new Array(arr.length);
+  let p = 0;
+  for (let i = 0; i < arr.length; i++) { p += arr[i]; out[i] = p; }
+  return out;
+}
+
+// ------------------------------------------------------------ loading
+async function loadGallery() {
+  const buf = await (await fetch('data/gallery.bin')).arrayBuffer();
+  MASK = new Uint8Array(buf);
+  COAS = [];
+  for (let i = 0; i < MASK.length; i++) if (MASK[i] & 1) COAS.push(i);
+}
+
+async function loadFilters() {
+  const data = await (await fetch('data/filters.json')).json();
+  filterSets = {};
+  for (const [name, o] of Object.entries(data)) {
+    filterSets[name] = { set: new Set(undelta(o.d)), count: o.count };
+  }
+  renderChips();
+}
+
+// 460 KB gzipped, so it only loads when someone actually types.
+function loadIndex() {
+  if (index) return Promise.resolve(index);
+  if (indexLoading) return indexLoading;
+
+  indexLoading = fetch('data/search.json')
+    .then(r => r.json())
+    .then(s => {
+      const coas = undelta(s.c);
+      const hay = new Array(coas.length);
+      for (let i = 0; i < coas.length; i++) {
+        hay[i] = (s.models[s.m[i]] + ' ' + s.n[i]).toLowerCase();
       }
-      
-      return coas;
-    }
-
-    // Check if a COA number is valid
-    function isValidCOA(num) {
-      return COA_RANGES.some(range => num >= range.start && num <= range.end);
-    }
-
-    // Format COA number
-    function formatCOA(num) {
-      return `A${String(num).padStart(6, '0')}`;
-    }
-
-    // Generate image URL
-    function getImageURL(coaNumber, variant = 'a') {
-      return `https://media.scottycameron.com/images/authentication/putters/${coaNumber}${variant}.JPG`;
-    }
-
-    // Generate details page URL
-    function getDetailsURL(coaNumber) {
-      return `https://www.scottycameron.com/legacy-site/authentication/registry/Details.aspx?rn=${coaNumber}`;
-    }
-
-    // Create putter card element
-    function createPutterCard(coaNum) {
-      const coaNumber = formatCOA(coaNum);
-      const variant = IMAGE_VARIANTS[Math.floor(Math.random() * IMAGE_VARIANTS.length)];
-      
-      const card = document.createElement('div');
-      card.className = 'putter-card';
-      card.onclick = () => window.open(getDetailsURL(coaNumber), '_blank');
-      
-      const img = document.createElement('img');
-      img.dataset.src = getImageURL(coaNumber, variant);
-      img.alt = `Scotty Cameron ${coaNumber}`;
-      
-      // Handle image load
-      img.onload = () => {
-        img.classList.add('loaded');
-        loadedCount++;
-        updateCounter();
-      };
-      
-      // Handle image error (try all variants, then hide card if all fail)
-      let currentVariantIndex = IMAGE_VARIANTS.indexOf(variant);
-      
-      img.onerror = () => {
-        currentVariantIndex++;
-        
-        if (currentVariantIndex < IMAGE_VARIANTS.length) {
-          // Try next variant
-          const nextVariant = IMAGE_VARIANTS[currentVariantIndex];
-          img.src = getImageURL(coaNumber, nextVariant);
-        } else {
-          // All variants failed, hide the card
-          card.classList.add('error');
-          attemptedCount++;
-          updateCounter();
-        }
-      };
-      
-      const skeleton = document.createElement('div');
-      skeleton.className = 'skeleton';
-      
-      const badge = document.createElement('div');
-      badge.className = 'coa-badge';
-      badge.textContent = coaNumber;
-      
-      card.appendChild(img);
-      card.appendChild(skeleton);
-      card.appendChild(badge);
-      
-      return card;
-    }
-
-    // Intersection Observer for lazy loading
-    const imageObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const img = entry.target;
-          img.src = img.dataset.src;
-          imageObserver.unobserve(img);
-        }
-      });
-    }, {
-      rootMargin: '200px' // Start loading before image is visible
+      const modelOf = new Map();
+      for (let i = 0; i < coas.length; i++) modelOf.set(coas[i], s.models[s.m[i]]);
+      index = { coas, hay, models: s.models, modelOf };
+      return index;
     });
+  return indexLoading;
+}
 
-    // Infinite scroll observer
-    const scrollObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting && !isLoading) {
-          loadMorePutters();
-        }
-      });
-    }, {
-      rootMargin: '400px'
-    });
+// ------------------------------------------------------------- chips
+function renderChips() {
+  el.chips.innerHTML = '';
+  for (const name of CHIPS) {
+    if (!filterSets[name]) continue;
+    const b = document.createElement('button');
+    b.className = 'chip' + (active.has(name) ? ' on' : '');
+    b.innerHTML = `${name}<span class="n">${filterSets[name].count.toLocaleString()}</span>`;
+    b.onclick = () => {
+      active.has(name) ? active.delete(name) : active.add(name);
+      renderChips();
+      apply();
+    };
+    el.chips.appendChild(b);
+  }
+  el.clear.hidden = active.size === 0;
+  syncMore();
+}
 
-    // State
-    let allCOAs = [];
-    let shuffledCOAs = [];
-    let currentIndex = 0;
-    let isLoading = false;
-    let loadedCount = 0;
-    let attemptedCount = 0;
-    let viewMode = 'random'; // 'random', 'sequential', 'newest', or 'search'
-    let searchCOA = null;
+// "All" only appears when chips are actually being cut off, which depends
+// on viewport width — so measure rather than assume.
+function syncMore() {
+  const expanded = el.chips.classList.contains('expanded');
+  const overflowing = el.chips.scrollWidth > el.chips.clientWidth + 2;
+  el.more.hidden = !expanded && !overflowing;
+  el.more.textContent = expanded ? 'Show fewer' : 'Show all filters';
+  // Keep the row out of the layout entirely when neither button applies.
+  el.actions.hidden = el.more.hidden && el.clear.hidden;
+}
 
-    const gallery = document.getElementById('gallery');
-    const loadingIndicator = document.getElementById('loadingIndicator');
-    const counter = document.getElementById('counter');
-    const coaSearch = document.getElementById('coaSearch');
-    const randomBtn = document.getElementById('randomBtn');
-    const sequentialBtn = document.getElementById('sequentialBtn');
-    const newestBtn = document.getElementById('newestBtn');
-    const randomBtnMobile = document.getElementById('randomBtnMobile');
-    const sequentialBtnMobile = document.getElementById('sequentialBtnMobile');
-    const newestBtnMobile = document.getElementById('newestBtnMobile');
-    const searchToggleBtn = document.getElementById('searchToggleBtn');
-    const navCenter = document.getElementById('navCenter');
-    
-    // Update counter
-    function updateCounter() {
-      if (viewMode === 'search' && searchCOA) {
-        counter.textContent = `Viewing ${searchCOA}`;
-      } else {
-        counter.textContent = `${loadedCount.toLocaleString()} putters loaded • ${attemptedCount.toLocaleString()} checked`;
-      }
+el.more.onclick = () => {
+  el.chips.classList.toggle('expanded');
+  syncMore();
+  measureNav();
+};
+el.clear.onclick = () => { active.clear(); renderChips(); apply(); };
+
+// Nav is fixed and its height changes with width and chip state, so the
+// gallery offset is measured rather than hard-coded.
+function measureNav() {
+  document.body.style.paddingTop =
+    document.querySelector('nav').offsetHeight + 'px';
+}
+
+let navTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(navTimer);
+  navTimer = setTimeout(() => { syncMore(); measureNav(); }, 120);
+});
+if ('ResizeObserver' in window) {
+  new ResizeObserver(measureNav).observe(document.querySelector('nav'));
+}
+
+// ------------------------------------------------------------ search
+// One concatenated haystack per record means a model+notes double match
+// is still a single result. Multi-word queries are AND.
+function runQuery(tokens, restrict) {
+  const { coas, hay } = index;
+  const out = [];
+  outer:
+  for (let i = 0; i < hay.length; i++) {
+    if (restrict && !restrict.has(coas[i])) continue;
+    const h = hay[i];
+    for (let t = 0; t < tokens.length; t++) {
+      if (h.indexOf(tokens[t]) === -1) continue outer;
     }
+    out.push(coas[i]);
+  }
+  return out;
+}
 
-    // Clear gallery
-    function clearGallery() {
-      gallery.innerHTML = '';
-      currentIndex = 0;
-      loadedCount = 0;
-      attemptedCount = 0;
-      updateCounter();
+function filterIntersection() {
+  if (!active.size) return null;
+  let acc = null;
+  const names = [...active].sort(
+    (a, b) => filterSets[a].count - filterSets[b].count);  // smallest first
+  for (const n of names) {
+    const s = filterSets[n].set;
+    if (acc === null) { acc = new Set(s); continue; }
+    for (const v of acc) if (!s.has(v)) acc.delete(v);
+  }
+  return acc;
+}
+
+const coaPattern = /^a?0*(\d{1,6})$/i;
+
+async function apply() {
+  const raw = query.trim();
+
+  // A bare COA number jumps straight to that putter's variants.
+  const m = raw.match(coaPattern);
+  if (m && !active.size) {
+    const n = parseInt(m[1], 10);
+    if (MASK[n] & 1) return showOne(n);
+    if (n > 0 && n < MASK.length) return showEmpty(`No putter registered at ${pad(n)}.`);
+  }
+
+  const restrict = filterIntersection();
+  let result;
+
+  if (raw) {
+    el.status.innerHTML = '<span class="spinner"></span>Searching…';
+    await loadIndex();
+    const tokens = raw.toLowerCase().split(/\s+/).filter(Boolean);
+    result = runQuery(tokens, restrict);
+  } else if (restrict) {
+    result = [...restrict].sort((a, b) => a - b);
+  } else {
+    result = COAS.slice();
+  }
+
+  if (!result.length) {
+    return showEmpty('Nothing matched.', 'Try fewer words, or drop a filter.');
+  }
+
+  if (sort === 'random') shuffle(result);
+  view = result;
+  cursor = 0;
+  el.gallery.innerHTML = '';
+  updateCounter(result.length, !!raw || !!restrict);
+  fill();
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+}
+
+// ----------------------------------------------------------- rendering
+function card(coa, variant) {
+  const v = variant || variantsOf(coa)[0];
+
+  const c = document.createElement('div');
+  c.className = 'putter-card';
+  c.onclick = () => window.open(detailsURL(coa), '_blank', 'noopener');
+
+  const img = document.createElement('img');
+  img.dataset.src = full(coa, v);
+  img.dataset.v = v;
+  img.loading = 'lazy';
+  img.fetchPriority = 'low';
+  img.decoding = 'async';
+  img.alt = `Scotty Cameron ${pad(coa)}`;
+  img.onload = () => img.classList.add('loaded');
+  img.onerror = () => {
+    // Clearing src to release memory fires onerror in some browsers.
+    if (!img.getAttribute('src')) return;
+    // The bitmap says this record exists, so try the other variants
+    // before giving up on the card.
+    const vs = variantsOf(coa);
+    const i = vs.indexOf(img.dataset.v) + 1;
+    if (i > 0 && i < vs.length) {
+      img.dataset.v = vs[i];
+      img.dataset.src = full(coa, vs[i]);
+      img.src = img.dataset.src;
+    } else {
+      c.classList.add('dead');
     }
+  };
 
-    // Switch to random mode
-    function switchToRandom() {
-      viewMode = 'random';
-      shuffledCOAs = generateShuffledCOAs();
-      randomBtn.classList.add('active');
-      sequentialBtn.classList.remove('active');
-      newestBtn.classList.remove('active');
-      randomBtnMobile.classList.add('active');
-      sequentialBtnMobile.classList.remove('active');
-      newestBtnMobile.classList.remove('active');
-      loadingIndicator.style.display = 'block';
-      clearGallery();
-      loadMorePutters();
-    }
+  const sk = document.createElement('div');
+  sk.className = 'skeleton';
 
-    // Switch to sequential mode
-    function switchToSequential() {
-      viewMode = 'sequential';
-      shuffledCOAs = generateAllCOAs();
-      randomBtn.classList.remove('active');
-      sequentialBtn.classList.add('active');
-      newestBtn.classList.remove('active');
-      randomBtnMobile.classList.remove('active');
-      sequentialBtnMobile.classList.add('active');
-      newestBtnMobile.classList.remove('active');
-      loadingIndicator.style.display = 'block';
-      clearGallery();
-      loadMorePutters();
-    }
+  const meta = document.createElement('div');
+  meta.className = 'card-meta';
+  const model = index && index.modelOf.get(coa);
+  meta.innerHTML =
+    (model ? `<div class="card-model">${escapeHTML(model)}</div>` : '') +
+    `<div class="card-coa">${pad(coa)}</div>`;
 
-    // Switch to newest first mode (reverse sequential)
-    function switchToNewest() {
-      viewMode = 'newest';
-      shuffledCOAs = generateAllCOAs().reverse();
-      randomBtn.classList.remove('active');
-      sequentialBtn.classList.remove('active');
-      newestBtn.classList.add('active');
-      randomBtnMobile.classList.remove('active');
-      sequentialBtnMobile.classList.remove('active');
-      newestBtnMobile.classList.add('active');
-      loadingIndicator.style.display = 'block';
-      clearGallery();
-      loadMorePutters();
-    }
+  c.append(img, sk, meta);
+  return c;
+}
 
-    // Search for specific COA
-    function searchForCOA(coaInput) {
-      // Clean input - remove spaces, convert to uppercase
-      let cleaned = coaInput.trim().toUpperCase();
-      
-      // Add 'A' prefix if missing
-      if (!cleaned.startsWith('A')) {
-        cleaned = 'A' + cleaned;
-      }
-      
-      // Pad with zeros if needed (e.g., A123 -> A000123)
-      const match = cleaned.match(/^A(\d+)$/);
-      if (match) {
-        const num = parseInt(match[1]);
-        if (isValidCOA(num)) {
-          searchCOA = formatCOA(num);
-          viewMode = 'search';
-          randomBtn.classList.remove('active');
-          sequentialBtn.classList.remove('active');
-          newestBtn.classList.remove('active');
-          randomBtnMobile.classList.remove('active');
-          sequentialBtnMobile.classList.remove('active');
-          newestBtnMobile.classList.remove('active');
-          loadingIndicator.style.display = 'none';
-          clearGallery();
-          
-          // Show all image variants (a, b, c) for this COA
-          IMAGE_VARIANTS.forEach(variant => {
-            const card = createPutterCardWithVariant(num, variant);
-            gallery.appendChild(card);
-            const img = card.querySelector('img');
-            imageObserver.observe(img);
-          });
-          
-          updateCounter();
-          return true;
-        }
-      }
-      
-      // Invalid COA
-      alert('Please enter a valid COA number (A000001 - A078000 or A084437)');
-      return false;
-    }
+function escapeHTML(s) {
+  return s.replace(/[&<>"]/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+}
 
-    // Create putter card with specific variant
-    function createPutterCardWithVariant(coaNum, variant) {
-      const coaNumber = formatCOA(coaNum);
-      
-      const card = document.createElement('div');
-      card.className = 'putter-card';
-      card.onclick = () => window.open(getDetailsURL(coaNumber), '_blank');
-      
-      const img = document.createElement('img');
-      img.dataset.src = getImageURL(coaNumber, variant);
-      img.alt = `Scotty Cameron ${coaNumber} - ${variant.toUpperCase()}`;
-      
-      // Handle image load
-      img.onload = () => {
-        img.classList.add('loaded');
-        loadedCount++;
-        updateCounter();
-      };
-      
-      // Handle image error - just hide this variant
-      img.onerror = () => {
-        card.classList.add('error');
-        attemptedCount++;
-        updateCounter();
-      };
-      
-      const skeleton = document.createElement('div');
-      skeleton.className = 'skeleton';
-      
-      const badge = document.createElement('div');
-      badge.className = 'coa-badge';
-      badge.textContent = `${coaNumber} (${variant.toUpperCase()})`;
-      
-      card.appendChild(img);
-      card.appendChild(skeleton);
-      card.appendChild(badge);
-      
-      return card;
-    }
+function fill() {
+  if (cursor >= view.length) {
+    el.status.textContent = view.length > BATCH ? "That's all of them." : '';
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  const end = Math.min(cursor + BATCH, view.length);
+  for (let i = cursor; i < end; i++) {
+    const c = card(view[i]);
+    frag.appendChild(c);
+    const im = c.querySelector('img');
+    imgObserver.observe(im);
+    keepObserver.observe(im);
+  }
+  el.gallery.appendChild(frag);
+  cursor = end;
+  el.status.innerHTML = cursor < view.length
+    ? '<span class="spinner"></span>Loading more…' : "That's all of them.";
+}
 
-    // Load batch of putters
-    function loadMorePutters() {
-      if (viewMode === 'search' || currentIndex >= shuffledCOAs.length) {
-        loadingIndicator.style.display = 'none';
-        return;
-      }
+function showOne(coa) {
+  view = []; cursor = 0;
+  el.gallery.innerHTML = '';
+  const vs = variantsOf(coa);
+  for (const v of vs) {
+    const c = card(coa, v);
+    el.gallery.appendChild(c);
+    const im = c.querySelector('img');
+    imgObserver.observe(im);
+    keepObserver.observe(im);
+  }
+  const model = index && index.modelOf.get(coa);
+  el.counter.innerHTML = `<b>${pad(coa)}</b> — ${vs.length} image${vs.length > 1 ? 's' : ''}`
+    + (model ? ` · ${escapeHTML(model)}` : '');
+  el.status.textContent = '';
+}
 
-      isLoading = true;
-      
-      const batch = shuffledCOAs.slice(currentIndex, currentIndex + BATCH_SIZE);
-      
-      batch.forEach(coaNum => {
-        const card = createPutterCard(coaNum);
-        gallery.appendChild(card);
-        
-        // Observe image for lazy loading
-        const img = card.querySelector('img');
-        imageObserver.observe(img);
-      });
+function showEmpty(title, hint) {
+  view = []; cursor = 0;
+  el.gallery.innerHTML = '';
+  el.status.className = 'status empty';
+  el.status.innerHTML = `<strong>${title}</strong>${hint || ''}`;
+  el.counter.innerHTML = `<b>0</b> putters`;
+}
 
-      currentIndex += BATCH_SIZE;
-      isLoading = false;
-    }
+function updateCounter(n, filtered) {
+  el.status.className = 'status';
+  el.counter.innerHTML = filtered
+    ? `<b>${n.toLocaleString()}</b> of ${COAS.length.toLocaleString()} putters`
+    : `<b>${COAS.length.toLocaleString()}</b> putters in the registry`;
+}
 
-    // Initialize
-    function init() {
-      // Generate initial random order
-      shuffledCOAs = generateShuffledCOAs();
-      
-      // Load initial batch
-      loadMorePutters();
-      
-      // Observe loading indicator for infinite scroll
-      scrollObserver.observe(loadingIndicator);
-      
-      // Preload a few more batches
-      setTimeout(() => {
-        if (currentIndex < shuffledCOAs.length) {
-          loadMorePutters();
-        }
-      }, 500);
+// --------------------------------------------------------- observers
+// Images load just before they scroll into view, and are released once
+// they're well outside it. Without the release pass, a long scroll keeps
+// every decoded full-size JPEG alive and memory climbs until the tab
+// stalls. The card keeps its aspect-ratio box either way, so nothing shifts.
+const imgObserver = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    const img = e.target;
+    if (!img.getAttribute('src')) img.src = img.dataset.src;
+    imgObserver.unobserve(img);
+  }
+}, { rootMargin: '400px' });
 
-      // Event listeners
-      randomBtn.addEventListener('click', switchToRandom);
-      sequentialBtn.addEventListener('click', switchToSequential);
-      newestBtn.addEventListener('click', switchToNewest);
-      randomBtnMobile.addEventListener('click', switchToRandom);
-      sequentialBtnMobile.addEventListener('click', switchToSequential);
-      newestBtnMobile.addEventListener('click', switchToNewest);
-      
-      searchToggleBtn.addEventListener('click', () => {
-        navCenter.classList.toggle('expanded');
-        if (navCenter.classList.contains('expanded')) {
-          coaSearch.focus();
-        }
-      });
-      
-      coaSearch.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
-          if (searchForCOA(coaSearch.value)) {
-            // Collapse search on mobile after successful search
-            navCenter.classList.remove('expanded');
-          }
-        }
-      });
+const keepObserver = new IntersectionObserver(entries => {
+  for (const e of entries) {
+    if (e.isIntersecting) continue;
+    const img = e.target;
+    if (!img.getAttribute('src')) continue;
+    img.removeAttribute('src');
+    img.classList.remove('loaded');
+    delete img.dataset.retried;
+    imgObserver.observe(img);   // re-arm for when it comes back
+  }
+}, { rootMargin: '2000px' });
 
-      coaSearch.addEventListener('input', (e) => {
-        // Auto-format as user types
-        let value = e.target.value.toUpperCase();
-        e.target.value = value;
-      });
-    }
+const scrollObserver = new IntersectionObserver(entries => {
+  if (entries.some(e => e.isIntersecting)) fill();
+}, { rootMargin: '600px' });
 
-    // Start the gallery
-    init();
+// ------------------------------------------------------------- input
+let debounce;
+el.search.addEventListener('input', e => {
+  query = e.target.value;
+  clearTimeout(debounce);
+  debounce = setTimeout(apply, 180);
+});
+el.search.addEventListener('focus', loadIndex, { once: true });
 
-    // Handle window resize for responsive grid
-    let resizeTimeout;
-    window.addEventListener('resize', () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        // Grid auto-adjusts via CSS, but this could trigger optimizations if needed
-      }, 250);
-    });
-  </script>
+el.random.onclick = () => {
+  sort = 'random';
+  el.random.classList.add('active');
+  el.seq.classList.remove('active');
+  apply();
+};
+el.seq.onclick = () => {
+  sort = 'seq';
+  el.seq.classList.add('active');
+  el.random.classList.remove('active');
+  apply();
+};
+el.toggle.onclick = () => {
+  el.center.classList.toggle('expanded');
+  if (el.center.classList.contains('expanded')) el.search.focus();
+};
+
+// -------------------------------------------------------------- boot
+(async function init() {
+  el.status.innerHTML = '<span class="spinner"></span>Loading registry…';
+  await loadGallery();
+  await loadFilters();
+
+  view = COAS.slice();
+  updateCounter(view.length, false);
+  fill();
+  scrollObserver.observe(el.status);
+  measureNav();
+
+  // Warm the search index during idle time on connections that can spare
+  // it — makes the first search instant and fills in model names.
+  const net = navigator.connection;
+  const cheap = !net || (!net.saveData && !/2g/.test(net.effectiveType || ''));
+  if (cheap && 'requestIdleCallback' in window) {
+    requestIdleCallback(() => loadIndex(), { timeout: 4000 });
+  }
+})();
+</script>
 </body>
 </html>
