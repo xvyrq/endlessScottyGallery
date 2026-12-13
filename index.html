@@ -4,6 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Endless Scotty Gallery</title>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="manifest" href="/icons/site.webmanifest">
+  <meta name="theme-color" content="#000000">
 
   <link rel="preconnect" href="https://media.scottycameron.com" crossorigin>
   <link rel="dns-prefetch" href="https://media.scottycameron.com">
@@ -307,7 +312,21 @@
     .nav-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .nav-title { min-width: 0; }
     nav h1 { cursor: pointer; }
-    .menu-toggle { flex: 0 0 auto; }
+    .menu-toggle { flex: 0 0 auto; align-self: center; }
+    /* Height is set from the title block's measured height (see
+       syncLogo), so the logo always matches heading + subheading. */
+    .nav-logo {
+      flex: 0 0 auto; height: 40px; width: auto; aspect-ratio: 436 / 337;
+      display: block; cursor: pointer;
+    }
+    nav h1 { white-space: nowrap; }
+    .nav-title { min-width: 0; }
+    .nav-title h1, #counter { overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 400px) {
+      .nav-left { gap: 9px; }
+      nav h1 { font-size: 15px; }
+      #counter { font-size: 12px; white-space: nowrap; }
+    }
     .menu-toggle svg { width: 20px; height: 20px; }
 
     .scrim {
@@ -536,6 +555,9 @@
                 aria-expanded="false" aria-controls="drawer">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         </button>
+        <svg class="nav-logo" viewBox="26 3 436 337" role="img" aria-label="Endless Scotty Gallery home">
+          <path d="M390.5 10L369.5 64L360.5 61.5C358.5 60.8333 357 61.6667 356 64L339.5 111.5C338.5 114.5 339.5 116.5 342.5 117.5L349.5 120L348.5 234C348.167 241.667 345 245.5 339 245.5C333.667 245.5 330.5 243.167 329.5 238.5L59.5 227.5C54.5 227.5 51 229.833 49 234.5L35 272C30.6667 287 36 297.333 51 303C142.333 322 230 331.833 314 332.5C361.333 332.5 398.667 329.333 426 323C445 318 454.5 310 454.5 299C454.5 289 447.667 280.833 434 274.5L382 250.5C377 247.833 374.5 243.333 374.5 237L375.5 147H383.5L391.5 120C392.167 117.667 391.167 116 388.5 115L383.5 113.5L395.5 76.5C396.5 73.8333 395.5 72 392.5 71L388 69.5L407.5 10 Z" fill="#FFDD00" stroke="#FFDD00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
         <div class="nav-title">
           <h1>Endless Scotty Gallery</h1>
           <h5>Created by <a class="byline-link"
@@ -1045,6 +1067,15 @@ function setMode(mode) {
 
 for (const [name, id] of Object.entries(MODES))
   document.getElementById(id).onclick = () => setMode(name);
+
+// --------------------------------------------------------------- logo
+// Keep the nav logo exactly as tall as the title block next to it. The
+// heading never wraps, so the logo's width can't feed back into this.
+const navTitle = document.querySelector('.nav-title');
+const navLogo = document.querySelector('.nav-logo');
+function syncLogo() { navLogo.style.height = navTitle.offsetHeight + 'px'; }
+syncLogo();
+if ('ResizeObserver' in window) new ResizeObserver(syncLogo).observe(navTitle);
 
 // ------------------------------------------------------------- drawer
 const drawer = document.getElementById('drawer');
@@ -1733,6 +1764,7 @@ function wireUI() {
 
   ui.back.addEventListener('click', goGallery);
   document.querySelector('nav h1').addEventListener('click', goGallery);
+  document.querySelector('.nav-logo').addEventListener('click', goGallery);
   ui.tabs.addEventListener('click', e => {
     const t = e.target.closest('.tab');
     if (t && profileView && t.dataset.tab !== profileView.tab) goProfile(profileView.profile.username, t.dataset.tab);
