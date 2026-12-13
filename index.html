@@ -309,6 +309,7 @@
       background: rgba(0,0,0,0.12); font-size: 14px; line-height: 1;
     }
     .pill:hover .x { background: rgba(0,0,0,0.25); }
+    .pill .x svg { width: 12px; height: 12px; stroke-width: 2.6; }
     .filter-btn:focus-visible, .pill:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
     .pill:focus-visible { outline-color: #fff; }
 
@@ -432,11 +433,36 @@
     .drawer-item:focus-visible { outline: 2px solid #FFDD00; outline-offset: -2px; }
     .drawer-item.active { color: #fff; background: #1a1a1a; box-shadow: inset 3px 0 0 #FFDD00; }
     .drawer-item .n { margin-left: auto; color: #666; font-size: 12px; font-variant-numeric: tabular-nums; }
-    .di-ico { width: 20px; text-align: center; font-size: 15px; flex: 0 0 auto; }
-    .di-ico svg { width: 16px; height: 16px; vertical-align: -3px; }
-    .drawer-who { display: flex; align-items: center; gap: 12px; padding: 4px 10px 12px; }
-    .drawer-who b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-    .drawer-who small { display: block; color: #666; font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+    /* Lucide icons (lucide.dev) draw in currentColor: grey, white on hover,
+       yellow when that sort order is active. */
+    .di-ico {
+      width: 24px; height: 24px; flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      color: #aaa;
+    }
+    .di-ico svg { width: 20px; height: 20px; }
+    .drawer-item:hover .di-ico { color: #fff; }
+    .drawer-item.active .di-ico { color: #FFDD00; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    /* Account card: yellow, taps through to your profile */
+    .drawer-who {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      margin: 2px 0 10px; padding: 12px;
+      background: #FFDD00; color: #000; border: 0; border-radius: 12px;
+      font: inherit; text-align: left; cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .drawer-who:hover { background: #ffe633; }
+    .drawer-who:active { transform: scale(0.99); }
+    .drawer-who:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .drawer-who .avatar { box-shadow: 0 0 0 2px rgba(0,0,0,0.15); }
+    .drawer-who span.avatar { background: #000; color: #FFDD00; }
+    .who-text { flex: 1; min-width: 0; }
+    .who-text b { display: block; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+    .who-text small { display: block; color: rgba(0,0,0,0.6); font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+    .who-go { width: 18px; height: 18px; flex: 0 0 auto; color: rgba(0,0,0,0.55); }
+    .who-go svg { width: 100%; height: 100%; }
+    .drawer-who:hover .who-go { color: #000; }
     .drawer-pitch { color: #888; font-size: 13px; line-height: 1.5; padding: 0 10px 12px; }
     .drawer-acct .btn.wide { height: 42px; }
     .drawer-foot { margin-top: auto; padding: 18px 20px 22px; color: #555; font-size: 12px; line-height: 1.7; }
@@ -472,6 +498,7 @@
       transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
     }
     .ca svg { width: 15px; height: 15px; }
+    .ca.on svg { fill: currentColor; }   /* outline when off, filled when on */
     .putter-card:hover .ca, .ca:focus-visible, .ca.on { opacity: 1; transform: none; }
     .ca:hover { background: rgba(0,0,0,0.85); }
     .ca:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
@@ -565,6 +592,8 @@
       background: none; border: 0; color: #888; font-size: 22px; line-height: 1; cursor: pointer;
     }
     .dlg-x:hover { background: #1f1f1f; color: #fff; }
+    .dlg-x { display: grid; place-items: center; }
+    .dlg-x svg { width: 20px; height: 20px; }
     .field, .at-field {
       width: 100%; background: #1a1a1a; border: 1px solid #333; border-radius: 8px;
       color: #fff; font: inherit; font-size: 14px;
@@ -611,7 +640,7 @@
       <div class="nav-left">
         <button class="control-btn menu-toggle" id="drawerBtn" aria-label="Open menu"
                 aria-expanded="false" aria-controls="drawer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg>
         </button>
         <svg class="nav-logo" viewBox="26 3 436 337" role="img" aria-label="Endless Scotty Gallery home">
           <path d="M390.5 10L369.5 64L360.5 61.5C358.5 60.8333 357 61.6667 356 64L339.5 111.5C338.5 114.5 339.5 116.5 342.5 117.5L349.5 120L348.5 234C348.167 241.667 345 245.5 339 245.5C333.667 245.5 330.5 243.167 329.5 238.5L59.5 227.5C54.5 227.5 51 229.833 49 234.5L35 272C30.6667 287 36 297.333 51 303C142.333 322 230 331.833 314 332.5C361.333 332.5 398.667 329.333 426 323C445 318 454.5 310 454.5 299C454.5 289 447.667 280.833 434 274.5L382 250.5C377 247.833 374.5 243.333 374.5 237L375.5 147H383.5L391.5 120C392.167 117.667 391.167 116 388.5 115L383.5 113.5L395.5 76.5C396.5 73.8333 395.5 72 392.5 71L388 69.5L407.5 10 Z" fill="#FFDD00" stroke="#FFDD00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
@@ -630,13 +659,13 @@
                autocomplete="off" spellcheck="false">
       </div>
       <div class="mobile-controls">
-        <button class="control-btn" id="searchToggleBtn" title="Search" aria-label="Search">🔍</button>
+        <button class="control-btn icon-btn" id="searchToggleBtn" title="Search" aria-label="Search"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></button>
       </div>
     </div>
     <div class="chips-wrap">
       <div class="filter-bar">
         <button class="filter-btn" id="filterBtn" aria-haspopup="dialog" aria-controls="fpanel">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M10 5H3" /><path d="M12 19H3" /><path d="M14 3v4" /><path d="M16 17v4" /><path d="M21 12h-9" /><path d="M21 19h-5" /><path d="M21 5h-7" /><path d="M8 10v4" /><path d="M8 12H3" /></svg>
           Filters<span class="badge" id="filterCount" hidden></span>
         </button>
         <div class="active-pills" id="activePills"></div>
@@ -672,7 +701,7 @@
     <div class="fp-head">
       <h2 id="fpTitle">Filters</h2>
       <button class="link-btn" id="fpClear" hidden>Clear all</button>
-      <button class="dlg-x" id="fpClose" aria-label="Close filters">×</button>
+      <button class="dlg-x" id="fpClose" aria-label="Close filters"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
     </div>
     <div class="fp-search">
       <input class="field" id="fpSearch" type="search" placeholder="Search filters, e.g. jackpot"
@@ -686,15 +715,15 @@
   <aside class="drawer" id="drawer" aria-label="Menu" inert>
     <div class="drawer-top">
       <span class="drawer-brand">Endless Scotty Gallery</span>
-      <button class="dlg-x" id="drawerClose" aria-label="Close menu">×</button>
+      <button class="dlg-x" id="drawerClose" aria-label="Close menu"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
     </div>
     <!-- Filled in by the accounts module; stays hidden if it's not configured. -->
     <div class="drawer-sec drawer-acct" id="drawerAcct" hidden></div>
     <div class="drawer-sec">
       <div class="drawer-lbl">Order</div>
-      <button class="drawer-item active" id="seqBtn"><span class="di-ico">🔢</span>Sequential</button>
-      <button class="drawer-item" id="newestBtn"><span class="di-ico">🆕</span>Newest first</button>
-      <button class="drawer-item" id="randomBtn"><span class="di-ico">🎲</span>Random</button>
+      <button class="drawer-item active" id="seqBtn"><span class="di-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 5h10" /><path d="M11 12h10" /><path d="M11 19h10" /><path d="M4 4h1v5" /><path d="M4 9h2" /><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></svg></span>Sequential</button>
+      <button class="drawer-item" id="newestBtn"><span class="di-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M12 6v6l2.422 1.211" /><path d="m18 21-3-3" /><path d="m21 18-3 3v-6" /><path d="M21.83 13.849a10 10 0 1 0-8.565 8.073" /></svg></span>Newest first</button>
+      <button class="drawer-item" id="randomBtn"><span class="di-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><rect width="12" height="12" x="2" y="10" rx="2" ry="2" /><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" /><path d="M6 18h.01" /><path d="M10 14h.01" /><path d="M15 6h.01" /><path d="M18 9h.01" /></svg></span>Random</button>
     </div>
     <div class="drawer-foot">
       Created by <a class="byline-link" href="https://discord.com/users/YOUR_USER_ID"
@@ -707,7 +736,7 @@
   </aside>
 
   <dialog class="dlg" id="signinDlg">
-    <button class="dlg-x" data-close aria-label="Close">×</button>
+    <button class="dlg-x" data-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
     <h2>Sign in</h2>
     <p class="muted" id="signinWhy">Track the putters you own and the COAs you're hunting, and get a profile you can share.</p>
     <button class="btn wide google" id="googleBtn" type="button">
@@ -719,7 +748,7 @@
 
   <dialog class="dlg" id="editDlg">
     <form id="editForm" method="dialog">
-      <button class="dlg-x" type="button" data-close aria-label="Close">×</button>
+      <button class="dlg-x" type="button" data-close aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
       <h2 id="editTitle">Edit profile</h2>
       <p class="muted" id="editIntro" hidden>Pick a username to finish setting up. It's how people will find your collection.</p>
       <div class="avatar-edit">
@@ -895,7 +924,7 @@ function buildGroups() {
   if (leftovers.length) groups[0].subs[0].items.push(...leftovers);
 }
 
-const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV = '<svg class="chev" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg>';
 
 function toggleFilter(name) {
   active.has(name) ? active.delete(name) : active.add(name);
@@ -912,7 +941,7 @@ function renderFilters() {
     const b = document.createElement('button');
     b.className = 'pill';
     b.title = `Remove ${name}`;
-    b.innerHTML = `${escapeHTML(name)}<span class="x" aria-hidden="true">×</span>`;
+    b.innerHTML = `${escapeHTML(name)}<span class="x" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></span>`;
     b.setAttribute('aria-label', `Remove filter ${name}`);
     b.onclick = () => toggleFilter(name);
     el.pills.appendChild(b);
@@ -1376,10 +1405,11 @@ const SUPABASE_ANON_KEY = 'sb_publishable_Zq7Tz9kcblxQKOj3m-PSDg_9xpfQ0X4';
 const CONFIGURED = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_ANON_KEY.startsWith('YOUR-');
 
 const ICON = {
-  star:  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
-  heart: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2.1 0 3.7 1.1 5.3 3 1.6-1.9 3.2-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>',
-  user:  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>',
-  out:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>',
+  star: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z" /></svg>',
+  heart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg>',
+  user: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>',
+  chev: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg>',
+  out: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>',
 };
 
 const KIND = {
@@ -1603,13 +1633,16 @@ function renderDrawerAcct() {
   }
   const name = myProfile?.username;
   d.innerHTML =
-    `<div class="drawer-who">${avatarHTML(myProfile, 'sm')}
-       <div><b>${name ? '@' + esc(name) : 'Finish your profile'}</b><small>${esc(me.email || '')}</small></div>
-     </div>
-     <button class="drawer-item" data-act="collection"><span class="di-ico">${ICON.star}</span>My collection<span class="n">${owned.size}</span></button>
-     <button class="drawer-item" data-act="wishlist"><span class="di-ico">${ICON.heart}</span>My wishlist<span class="n">${wanted.size}</span></button>
-     <button class="drawer-item" data-act="edit"><span class="di-ico">${ICON.user}</span>Edit profile</button>
-     <button class="drawer-item" data-act="signout"><span class="di-ico">${ICON.out}</span>Sign out</button>`;
+    `<button class="drawer-who" data-act="profile"
+        aria-label="${name ? 'View your profile, @' + esc(name) : 'Finish setting up your profile'}">
+       ${avatarHTML(myProfile, 'sm')}
+       <span class="who-text"><b>${name ? '@' + esc(name) : 'Finish your profile'}</b><small>${esc(me.email || '')}</small></span>
+       <span class="who-go">${ICON.chev}</span>
+     </button>
+     <button class="drawer-item di-acct" data-act="collection"><span class="di-ico">${ICON.star}</span>My collection<span class="n">${owned.size}</span></button>
+     <button class="drawer-item di-acct" data-act="wishlist"><span class="di-ico">${ICON.heart}</span>My wishlist<span class="n">${wanted.size}</span></button>
+     <button class="drawer-item di-acct" data-act="edit"><span class="di-ico">${ICON.user}</span>Edit profile</button>
+     <button class="drawer-item di-acct" data-act="signout"><span class="di-ico">${ICON.out}</span>Sign out</button>`;
 }
 
 // -------------------------------------------------------------- sign in
@@ -1935,8 +1968,9 @@ function wireUI() {
     closeDrawer();
     if (act === 'signin') openSignIn();
     if (act === 'edit') openEdit();
-    if (act === 'collection' || act === 'wishlist') {
-      myProfile?.username ? goProfile(myProfile.username, act) : openEdit(true);
+    if (act === 'profile' || act === 'collection' || act === 'wishlist') {
+      myProfile?.username ? goProfile(myProfile.username, act === 'wishlist' ? 'wishlist' : 'collection')
+                          : openEdit(true);
     }
     if (act === 'signout') { await sb.auth.signOut(); toast('Signed out'); }
   });
