@@ -84,35 +84,7 @@
     .search-input::placeholder { color: #666; }
 
     /* ------------------------------------------------------- chips */
-    /* Collapsed, the row scrolls sideways so every chip stays reachable at
-       any width. Expanded, it wraps and shows all of them at once. */
-    .chips-wrap {
-      margin-top: 12px;
-    }
-
-    .chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
-    }
-    .chips::-webkit-scrollbar { display: none; }
-
-    .chips.expanded {
-      flex-wrap: wrap;
-      overflow-x: visible;
-      max-height: 40vh;
-      overflow-y: auto;
-    }
-
-    .chip-actions {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-    }
+    .chips-wrap { margin-top: 12px; }
     [hidden] { display: none !important; }
 
     .chip {
@@ -123,30 +95,18 @@
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
     .chip:hover { background: #1f1f1f; color: #fff; }
-    /* Group label inside the chip row ("Stamps"). On its own line when the
-       row is expanded, inline when it scrolls. */
-    .chip-label {
-      align-self: center; flex: 0 0 auto; white-space: nowrap;
-      padding: 0 4px 0 12px; margin-left: 4px; border-left: 1px solid #2a2a2a;
-      color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px;
-    }
-    .chips.expanded .chip-label {
-      flex-basis: 100%; border-left: 0; margin: 6px 0 0; padding: 4px 2px 2px;
-    }
     .chip.on { background: #FFDD00; border-color: #FFDD00; color: #000; font-weight: 600; }
     .chip .n { opacity: 0.55; margin-left: 5px; font-variant-numeric: tabular-nums; }
     .chip.on .n { opacity: 0.6; }
 
-    /* Inverted against the chips — dark text on light — so the controls
-       read as a different kind of thing than the filters above them. */
-    .chip--more,
+    /* Inverted against the chips — dark text on light — so the control
+       reads as a different kind of thing than the filters. */
     .chip--clear {
       background: #e8e8e8;
       border-color: #e8e8e8;
       color: #0a0a0a;
       font-weight: 600;
     }
-    .chip--more:hover,
     .chip--clear:hover {
       background: #fff;
       border-color: #fff;
@@ -295,10 +255,7 @@
       .nav-center { order: 3; flex: 0 0 100%; }
       .control-btn { width: 36px; height: 36px; font-size: 16px; }
       .card-model { font-size: 11px; -webkit-line-clamp: 1; line-clamp: 1; }
-      .chips-wrap { margin-top: 10px; }
-      .chips { padding-right: 4px; }
       .chip { padding: 6px 11px; }   /* easier tap target */
-      .chips.expanded { max-height: 50vh; }   /* room for the stamp group */
     }
     @media (min-width: 769px) {
       .mobile-controls { display: none; }
@@ -317,6 +274,102 @@
         padding-right: 20px;
       }
     }
+
+    /* ================================================ filter bar + panel */
+    .filter-bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .filter-btn {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 7px;
+      height: 32px; padding: 0 12px; border-radius: 999px;
+      background: #1a1a1a; border: 1px solid #333; color: #fff;
+      font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .filter-btn:hover { background: #252525; border-color: #444; }
+    .filter-btn svg { width: 16px; height: 16px; }
+    .filter-btn .badge {
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: #FFDD00; color: #000; font-size: 11px; font-weight: 700;
+      display: inline-grid; place-items: center;
+    }
+    .active-pills {
+      display: flex; gap: 6px; min-width: 0; overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .active-pills::-webkit-scrollbar { display: none; }
+    .active-pills:empty::before {
+      content: 'Model, finish, stamps…'; color: #555; font-size: 12px; white-space: nowrap;
+    }
+    .pill {
+      flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 6px 0 12px; border-radius: 999px;
+      background: #FFDD00; border: 0; color: #000; font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .pill .x {
+      width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+      background: rgba(0,0,0,0.12); font-size: 14px; line-height: 1;
+    }
+    .pill:hover .x { background: rgba(0,0,0,0.25); }
+    .filter-btn:focus-visible, .pill:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
+    .pill:focus-visible { outline-color: #fff; }
+
+    body.filters-open .scrim { opacity: 1; visibility: visible; transition: opacity 0.22s ease; }
+    body.filters-open { overflow: hidden; }
+    .fpanel {
+      position: fixed; z-index: 1050; top: 0; right: 0; bottom: 0;
+      width: min(400px, 92vw);
+      display: flex; flex-direction: column;
+      background: #0d0d0d; border-left: 1px solid #222;
+      transform: translateX(100%); visibility: hidden;
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.24s;
+    }
+    body.filters-open .fpanel {
+      transform: none; visibility: visible;
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .fp-head {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 12px 12px 20px; border-bottom: 1px solid #1c1c1c;
+    }
+    .fp-head h2 { font-size: 17px; font-weight: 600; margin-right: auto; }
+    .fp-head .dlg-x { position: static; }
+    .fp-search { padding: 12px 16px 4px; }
+    .fp-search .field { height: 40px; margin: 0; }
+    .fp-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 12px; }
+    .fp-group + .fp-group { border-top: 1px solid #1c1c1c; }
+    .fp-ghead {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      background: none; border: 0; color: #fff; text-align: left;
+      padding: 14px 10px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .fp-ghead .meta { margin-left: auto; color: #666; font-size: 12px; font-weight: 400; }
+    .fp-ghead .meta b { color: #FFDD00; font-weight: 600; }
+    .fp-ghead .chev { width: 14px; height: 14px; color: #666; transition: transform 0.18s ease; }
+    .fp-group.open .chev { transform: rotate(90deg); }
+    .fp-ghead:focus-visible { outline: 2px solid #FFDD00; outline-offset: -2px; border-radius: 8px; }
+    .fp-items { display: none; padding: 0 10px 14px; }
+    .fp-group.open .fp-items { display: block; }
+    .fp-sub { color: #666; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; margin: 10px 0 8px; }
+    .fp-sub:first-child { margin-top: 0; }
+    .fp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .fp-empty { color: #666; font-size: 13px; padding: 20px 10px; }
+    .fp-foot { padding: 12px 16px 16px; border-top: 1px solid #1c1c1c; }
+    .fp-foot .btn:disabled { background: #333; border-color: #333; color: #888; }
+
+    @media (max-width: 768px) {
+      /* Bottom sheet on phones */
+      .fpanel {
+        top: auto; left: 0; right: 0; width: auto; max-height: 86vh;
+        border-left: 0; border-top: 1px solid #222; border-radius: 16px 16px 0 0;
+        transform: translateY(100%);
+      }
+      .fp-head { padding-top: 18px; }
+      .fp-head::before {
+        content: ''; position: absolute; top: 7px; left: 50%; width: 36px; height: 4px;
+        margin-left: -18px; border-radius: 2px; background: #333;
+      }
+      .chips-wrap { margin-top: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .fpanel { transition: none !important; } }
 
     /* ====================================================== drawer */
     .nav-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -581,10 +634,13 @@
       </div>
     </div>
     <div class="chips-wrap">
-      <div class="chips" id="chips"></div>
-      <div class="chip-actions" id="chipActions" hidden>
-        <button class="chip chip--more" id="moreBtn" hidden>Show all filters</button>
-        <button class="chip chip--clear" id="clearBtn" hidden>Clear filters</button>
+      <div class="filter-bar">
+        <button class="filter-btn" id="filterBtn" aria-haspopup="dialog" aria-controls="fpanel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Filters<span class="badge" id="filterCount" hidden></span>
+        </button>
+        <div class="active-pills" id="activePills"></div>
+        <button class="chip chip--clear" id="clearBtn" hidden>Clear</button>
       </div>
     </div>
   </nav>
@@ -612,6 +668,21 @@
   </section>
 
   <div class="scrim" id="scrim"></div>
+  <aside class="fpanel" id="fpanel" role="dialog" aria-modal="true" aria-labelledby="fpTitle" inert>
+    <div class="fp-head">
+      <h2 id="fpTitle">Filters</h2>
+      <button class="link-btn" id="fpClear" hidden>Clear all</button>
+      <button class="dlg-x" id="fpClose" aria-label="Close filters">×</button>
+    </div>
+    <div class="fp-search">
+      <input class="field" id="fpSearch" type="search" placeholder="Search filters, e.g. jackpot"
+             autocomplete="off" spellcheck="false" aria-label="Search filters">
+    </div>
+    <div class="fp-body" id="fpBody"></div>
+    <div class="fp-foot">
+      <button class="btn wide primary" id="fpShow">Show putters</button>
+    </div>
+  </aside>
   <aside class="drawer" id="drawer" aria-label="Menu" inert>
     <div class="drawer-top">
       <span class="drawer-brand">Endless Scotty Gallery</span>
@@ -681,19 +752,34 @@
 const MEDIA   = 'https://media.scottycameron.com/images/authentication/putters/';
 
 const BATCH   = 30;
-const CHIPS   = ['009','GSS','Rat','Lefty','Garage','Timeless','Masterful',
-                 'Teryllium','Cameron & Co','Black Pearl','Bronze','Oil Can',
-                 'Beach','Hand Stamped','Headcover','Welded','Prototype'];
+// Filter panel sections. Stamps come from data/filters.json (tools/stamps.py)
+// with their own subheadings; any other filter not listed here lands in the
+// first section so nothing in the data goes missing.
+const FILTER_GROUPS = [
+  { key: 'model',  name: 'Model & type',
+    items: ['009','Rat','Beach','Timeless','Masterful','Cameron & Co','Garage',
+            'Prototype','Lefty','Welded','Headcover'] },
+  { key: 'finish', name: 'Material & finish',
+    items: ['GSS','Teryllium','Black Pearl','Bronze','Oil Can'] },
+  { key: 'stamps', name: 'Stamps', stamps: true },
+];
+const STAMP_SUBS = ['Circle T family', 'Markings', 'Characters'];
+const GENERAL_IN_STAMPS = { 'Hand Stamped': 'Markings' };
 
 const el = {
   gallery: document.getElementById('gallery'),
   status:  document.getElementById('status'),
   counter: document.getElementById('counter'),
   search:  document.getElementById('search'),
-  chips:   document.getElementById('chips'),
-  more:    document.getElementById('moreBtn'),
   clear:   document.getElementById('clearBtn'),
-  actions: document.getElementById('chipActions'),
+  pills:   document.getElementById('activePills'),
+  fBtn:    document.getElementById('filterBtn'),
+  fCount:  document.getElementById('filterCount'),
+  panel:   document.getElementById('fpanel'),
+  pBody:   document.getElementById('fpBody'),
+  pSearch: document.getElementById('fpSearch'),
+  pShow:   document.getElementById('fpShow'),
+  pClear:  document.getElementById('fpClear'),
   toggle:  document.getElementById('searchToggleBtn'),
   center:  document.getElementById('navCenter'),
 };
@@ -750,9 +836,11 @@ async function loadFilters() {
   const data = await (await fetch('data/filters.json')).json();
   filterSets = {};
   for (const [name, o] of Object.entries(data)) {
-    filterSets[name] = { set: new Set(undelta(o.d)), count: o.count, group: o.g || 'main' };
+    filterSets[name] = { set: new Set(undelta(o.d)), count: o.count,
+                         group: o.g || 'main', sub: o.sg || GENERAL_IN_STAMPS[name] };
   }
-  renderChips();
+  buildGroups();
+  renderFilters();
 }
 
 // 460 KB gzipped, so it only loads when someone actually types.
@@ -776,55 +864,152 @@ function loadIndex() {
   return indexLoading;
 }
 
-// ------------------------------------------------------------- chips
-function renderChips() {
-  el.chips.innerHTML = '';
-  const chip = name => {
-    const b = document.createElement('button');
-    b.className = 'chip' + (active.has(name) ? ' on' : '');
-    b.innerHTML = `${escapeHTML(name)}<span class="n">${filterSets[name].count.toLocaleString()}</span>`;
-    b.onclick = () => {
-      active.has(name) ? active.delete(name) : active.add(name);
-      renderChips();
-      apply();
-    };
-    el.chips.appendChild(b);
-  };
-  for (const name of CHIPS) if (filterSets[name]) chip(name);
+// ----------------------------------------------------------- filters
+// Resolved sections: [{ key, name, subs: [{ name, items: [names] }] }]
+let groups = [];
+let openGroups = new Set(['model', 'finish']);
+try {
+  const saved = JSON.parse(localStorage.getItem('esg-open-groups'));
+  if (Array.isArray(saved)) openGroups = new Set(saved);
+} catch {}
 
-  // Stamp tags come from data/filters.json (built from tools/stamps.py),
-  // biggest first, under their own label.
-  const stamps = Object.keys(filterSets)
-    .filter(n => filterSets[n].group === 'stamp')
-    .sort((a, b) => filterSets[b].count - filterSets[a].count);
-  if (stamps.length) {
-    const label = document.createElement('span');
-    label.className = 'chip-label';
-    label.textContent = 'Stamps';
-    el.chips.appendChild(label);
-    stamps.forEach(chip);
+function buildGroups() {
+  const byCount = (a, b) => filterSets[b].count - filterSets[a].count;
+  const placed = new Set();
+  groups = FILTER_GROUPS.map(g => {
+    if (!g.stamps) {
+      const items = g.items.filter(n => filterSets[n]);
+      items.forEach(n => placed.add(n));
+      return { key: g.key, name: g.name, subs: [{ name: '', items }] };
+    }
+    const subs = STAMP_SUBS.map(sub => ({
+      name: sub,
+      items: Object.keys(filterSets)
+        .filter(n => (filterSets[n].group === 'stamp' || GENERAL_IN_STAMPS[n]) && filterSets[n].sub === sub)
+        .sort(byCount),
+    })).filter(sg => sg.items.length);
+    subs.forEach(sg => sg.items.forEach(n => placed.add(n)));
+    return { key: g.key, name: g.name, subs };
+  });
+  const leftovers = Object.keys(filterSets).filter(n => !placed.has(n));
+  if (leftovers.length) groups[0].subs[0].items.push(...leftovers);
+}
+
+const CHEV = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function toggleFilter(name) {
+  active.has(name) ? active.delete(name) : active.add(name);
+  renderFilters();
+  apply().then(syncShowButton);
+}
+
+function renderFilters() {
+  // header: Filters button badge + active pills
+  el.fCount.hidden = active.size === 0;
+  el.fCount.textContent = active.size;
+  el.pills.innerHTML = '';
+  for (const name of active) {
+    const b = document.createElement('button');
+    b.className = 'pill';
+    b.title = `Remove ${name}`;
+    b.innerHTML = `${escapeHTML(name)}<span class="x" aria-hidden="true">×</span>`;
+    b.setAttribute('aria-label', `Remove filter ${name}`);
+    b.onclick = () => toggleFilter(name);
+    el.pills.appendChild(b);
   }
   el.clear.hidden = active.size === 0;
-  syncMore();
+  el.pClear.hidden = active.size === 0;
+  renderPanel();
 }
 
-// "All" only appears when chips are actually being cut off, which depends
-// on viewport width — so measure rather than assume.
-function syncMore() {
-  const expanded = el.chips.classList.contains('expanded');
-  const overflowing = el.chips.scrollWidth > el.chips.clientWidth + 2;
-  el.more.hidden = !expanded && !overflowing;
-  el.more.textContent = expanded ? 'Show fewer' : 'Show all filters';
-  // Keep the row out of the layout entirely when neither button applies.
-  el.actions.hidden = el.more.hidden && el.clear.hidden;
+function renderPanel() {
+  const q = el.pSearch.value.trim().toLowerCase();
+  el.pBody.innerHTML = '';
+  let shown = 0;
+  for (const g of groups) {
+    const subs = g.subs
+      .map(sg => ({ name: sg.name, items: q ? sg.items.filter(n => n.toLowerCase().includes(q)) : sg.items }))
+      .filter(sg => sg.items.length);
+    if (!subs.length) continue;
+    const total = g.subs.reduce((t, sg) => t + sg.items.length, 0);
+    const on = g.subs.reduce((t, sg) => t + sg.items.filter(n => active.has(n)).length, 0);
+    const open = q ? true : openGroups.has(g.key);
+
+    const sec = document.createElement('section');
+    sec.className = 'fp-group' + (open ? ' open' : '');
+    const head = document.createElement('button');
+    head.className = 'fp-ghead';
+    head.setAttribute('aria-expanded', open);
+    head.innerHTML = `${CHEV}${escapeHTML(g.name)}<span class="meta">${on ? `<b>${on} on</b> · ` : ''}${total}</span>`;
+    head.onclick = () => {
+      if (q) return;
+      openGroups.has(g.key) ? openGroups.delete(g.key) : openGroups.add(g.key);
+      try { localStorage.setItem('esg-open-groups', JSON.stringify([...openGroups])); } catch {}
+      renderPanel();
+    };
+    const body = document.createElement('div');
+    body.className = 'fp-items';
+    for (const sg of subs) {
+      if (sg.name) {
+        const h = document.createElement('div');
+        h.className = 'fp-sub';
+        h.textContent = sg.name;
+        body.appendChild(h);
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'fp-chips';
+      for (const name of sg.items) {
+        const b = document.createElement('button');
+        b.className = 'chip' + (active.has(name) ? ' on' : '');
+        b.setAttribute('aria-pressed', active.has(name));
+        b.innerHTML = `${escapeHTML(name)}<span class="n">${filterSets[name].count.toLocaleString()}</span>`;
+        b.onclick = () => toggleFilter(name);
+        wrap.appendChild(b);
+        shown++;
+      }
+      body.appendChild(wrap);
+    }
+    sec.append(head, body);
+    el.pBody.appendChild(sec);
+  }
+  if (!shown) {
+    el.pBody.innerHTML = `<p class="fp-empty">No filters match "${escapeHTML(q)}". Try the main search instead; it covers every word in the registry notes.</p>`;
+  }
 }
 
-el.more.onclick = () => {
-  el.chips.classList.toggle('expanded');
-  syncMore();
-  measureNav();
-};
-el.clear.onclick = () => { active.clear(); renderChips(); apply(); };
+function syncShowButton() {
+  const n = view.length;
+  el.pShow.disabled = n === 0;
+  el.pShow.textContent = n === 0 ? 'No putters match'
+    : `Show ${n.toLocaleString()} ${n === 1 ? 'putter' : 'putters'}`;
+}
+
+function openFilters() {
+  closeDrawer();
+  document.body.classList.add('filters-open');
+  el.panel.inert = false;
+  el.fBtn.setAttribute('aria-expanded', 'true');
+  syncShowButton();
+  // Focusing the search box would pop the keyboard on phones.
+  (matchMedia('(hover: hover)').matches ? el.pSearch : el.panel.querySelector('#fpClose')).focus();
+}
+
+function closeFilters() {
+  if (!document.body.classList.contains('filters-open')) return;
+  const hadFocus = el.panel.contains(document.activeElement);
+  document.body.classList.remove('filters-open');
+  el.panel.inert = true;
+  el.fBtn.setAttribute('aria-expanded', 'false');
+  if (hadFocus) el.fBtn.focus({ preventScroll: true });
+}
+
+el.fBtn.onclick = openFilters;
+document.getElementById('fpClose').onclick = closeFilters;
+el.pShow.onclick = () => { closeFilters(); scrollTo(0, 0); };
+el.pSearch.addEventListener('input', renderPanel);
+const clearAll = () => { active.clear(); renderFilters(); apply().then(syncShowButton); };
+el.clear.onclick = clearAll;
+el.pClear.onclick = clearAll;
 
 // Nav is fixed and its height changes with width and chip state, so the
 // gallery offset is measured rather than hard-coded.
@@ -836,7 +1021,7 @@ function measureNav() {
 let navTimer;
 window.addEventListener('resize', () => {
   clearTimeout(navTimer);
-  navTimer = setTimeout(() => { syncMore(); measureNav(); }, 120);
+  navTimer = setTimeout(measureNav, 120);
 });
 if ('ResizeObserver' in window) {
   new ResizeObserver(measureNav).observe(document.querySelector('nav'));
@@ -1095,6 +1280,7 @@ const drawer = document.getElementById('drawer');
 const drawerBtn = document.getElementById('drawerBtn');
 
 function openDrawer() {
+  closeFilters();
   document.body.classList.add('drawer-open');
   drawer.inert = false;
   drawerBtn.setAttribute('aria-expanded', 'true');
@@ -1113,8 +1299,11 @@ function closeDrawer() {
 
 drawerBtn.onclick = openDrawer;
 document.getElementById('drawerClose').onclick = closeDrawer;
-document.getElementById('scrim').onclick = closeDrawer;
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+// One backdrop serves both the menu drawer and the filter panel.
+document.getElementById('scrim').onclick = () => { closeDrawer(); closeFilters(); };
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeDrawer(); closeFilters(); }
+});
 function setSearchOpen(open) {
   el.center.classList.toggle('expanded', open);
   if (open) el.search.focus(); else el.search.blur();
