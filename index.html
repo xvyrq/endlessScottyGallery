@@ -192,7 +192,7 @@
     }
     .card-model {
       font-size: 12px; line-height: 1.25; font-weight: 500;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical;
       overflow: hidden;
     }
     .card-coa {
@@ -270,19 +270,16 @@
                     opacity 0.2s ease 0.04s,
                     visibility 0s;
       }
-      /* mode buttons live in .mobile-controls at this width */
-      .nav-center #randomBtn,
-      .nav-center #seqBtn,
-      .nav-center #newestBtn { display: none; }
-      .nav-top { flex-wrap: wrap; align-items: flex-start; gap: 10px; }
-      /* .nav-center sits between the title and the buttons in the DOM and
-         takes a full-width line, so reorder to keep the buttons on row one
-         and drop the search bar below both. */
-      .nav-top > div:first-child { flex: 1 1 0; min-width: 0; order: 1; }
+      .nav-top { flex-wrap: wrap; align-items: center; gap: 10px; }
+      /* .nav-center sits between the title and the search toggle in the
+         DOM and takes a full-width line, so reorder to keep row one as
+         menu · title · search and drop the search bar below. */
+      .nav-left { flex: 1 1 0; order: 1; }
       .mobile-controls { order: 2; flex: 0 0 auto; }
+      nav h5 { display: none; }   /* credit lives in the drawer on phones */
       .nav-center { order: 3; flex: 0 0 100%; }
       .control-btn { width: 36px; height: 36px; font-size: 16px; }
-      .card-model { font-size: 11px; -webkit-line-clamp: 1; }
+      .card-model { font-size: 11px; -webkit-line-clamp: 1; line-clamp: 1; }
       .chips-wrap { margin-top: 10px; }
       .chips { padding-right: 4px; }
       .chip { padding: 6px 11px; }   /* easier tap target */
@@ -305,31 +302,255 @@
         padding-right: 20px;
       }
     }
+
+    /* ====================================================== drawer */
+    .nav-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .nav-title { min-width: 0; }
+    nav h1 { cursor: pointer; }
+    .menu-toggle { flex: 0 0 auto; }
+    .menu-toggle svg { width: 20px; height: 20px; }
+
+    .scrim {
+      position: fixed; inset: 0; z-index: 1040;
+      background: rgba(0,0,0,0.6);
+      opacity: 0; visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s;
+    }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 1050;
+      width: min(300px, 86vw);
+      display: flex; flex-direction: column;
+      background: #0d0d0d; border-right: 1px solid #222;
+      overflow-y: auto; overscroll-behavior: contain;
+      transform: translateX(-100%); visibility: hidden;
+      transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1), visibility 0s linear 0.24s;
+    }
+    body.drawer-open .scrim { opacity: 1; visibility: visible; transition: opacity 0.22s ease; }
+    body.drawer-open .drawer { transform: none; visibility: visible; transition: transform 0.24s cubic-bezier(0.4, 0, 0.2, 1); }
+    body.drawer-open { overflow: hidden; }
+
+    .drawer-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 12px 14px 20px; border-bottom: 1px solid #1c1c1c;
+    }
+    .drawer-brand { font-size: 15px; font-weight: 600; letter-spacing: 0.4px; }
+    .drawer-top .dlg-x { position: static; }
+    .drawer-sec { padding: 14px 10px; border-bottom: 1px solid #1c1c1c; }
+    .drawer-lbl {
+      font-size: 11px; color: #666; text-transform: uppercase; letter-spacing: 0.8px;
+      padding: 0 10px 8px;
+    }
+    .drawer-item {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      background: none; border: 0; border-radius: 8px;
+      padding: 11px 10px; color: #ccc; text-align: left;
+      font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .drawer-item:hover { background: #1a1a1a; color: #fff; }
+    .drawer-item:focus-visible { outline: 2px solid #FFDD00; outline-offset: -2px; }
+    .drawer-item.active { color: #fff; background: #1a1a1a; box-shadow: inset 3px 0 0 #FFDD00; }
+    .drawer-item .n { margin-left: auto; color: #666; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .di-ico { width: 20px; text-align: center; font-size: 15px; flex: 0 0 auto; }
+    .di-ico svg { width: 16px; height: 16px; vertical-align: -3px; }
+    .drawer-who { display: flex; align-items: center; gap: 12px; padding: 4px 10px 12px; }
+    .drawer-who b { display: block; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+    .drawer-who small { display: block; color: #666; font-size: 12px; margin-top: 2px; overflow-wrap: anywhere; }
+    .drawer-pitch { color: #888; font-size: 13px; line-height: 1.5; padding: 0 10px 12px; }
+    .drawer-acct .btn.wide { height: 42px; }
+    .drawer-foot { margin-top: auto; padding: 18px 20px 22px; color: #555; font-size: 12px; line-height: 1.7; }
+    @media (prefers-reduced-motion: reduce) {
+      .drawer, .scrim { transition: none !important; }
+    }
+
+    /* ==================================================== accounts */
+
+    .avatar {
+      display: grid; place-items: center;
+      border-radius: 50%; object-fit: cover; flex: 0 0 auto;
+      background: #1f1f1f; color: #FFDD00; font-weight: 600;
+      text-transform: uppercase; user-select: none;
+    }
+    .avatar.lg { width: 96px; height: 96px; font-size: 38px; }
+    .avatar.md { width: 72px; height: 72px; font-size: 28px; }
+    .avatar.sm { width: 36px; height: 36px; font-size: 15px; }
+
+    /* Own / want buttons on each card. Idle ones show on hover; active
+       ones stay visible so you can see what you've marked at a glance. */
+    .card-actions {
+      position: absolute; top: 8px; right: 8px; z-index: 2;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .ca {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: grid; place-items: center; cursor: pointer;
+      background: rgba(0,0,0,0.62); color: #fff;
+      border: 1px solid rgba(255,255,255,0.18);
+      -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+      opacity: 0; transform: scale(0.92);
+      transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+    .ca svg { width: 15px; height: 15px; }
+    .putter-card:hover .ca, .ca:focus-visible, .ca.on { opacity: 1; transform: none; }
+    .ca:hover { background: rgba(0,0,0,0.85); }
+    .ca:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
+    .ca-own.on  { background: #FFDD00; border-color: #FFDD00; color: #000; }
+    .ca-want.on { background: #fff;    border-color: #fff;    color: #000; }
+    @media (hover: none) { .ca { opacity: 0.9; transform: none; } }
+    @media (max-width: 768px) {
+      .card-actions { top: 6px; right: 6px; gap: 5px; }
+      .ca { width: 28px; height: 28px; }
+      .ca svg { width: 13px; height: 13px; }
+    }
+
+    /* ---------------------------------------------------- buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 38px; padding: 0 14px; border-radius: 8px;
+      background: #1a1a1a; border: 1px solid #333; color: #fff;
+      font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { background: #252525; border-color: #444; }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+    .btn.primary { background: #FFDD00; border-color: #FFDD00; color: #000; font-weight: 600; }
+    .btn.primary:hover { background: #ffe633; }
+    .btn.wide { width: 100%; height: 44px; font-size: 14px; }
+    .btn.google { background: #fff; color: #111; border-color: #fff; font-weight: 600; }
+    .btn.google:hover { background: #eee; }
+    .btn.google svg { width: 18px; height: 18px; }
+    .btn:focus-visible, .link-btn:focus-visible,
+    .tab:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
+    .link-btn {
+      background: none; border: 0; padding: 0; color: #888;
+      font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .link-btn:hover { color: #FFDD00; }
+
+    /* ---------------------------------------------------- profile */
+    .profile-inner { max-width: 1800px; margin: 0 auto; padding: 24px 20px 0; }
+    .profile-head {
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .profile-id { min-width: 0; flex: 1 1 260px; }
+    .profile-name { font-size: 26px; font-weight: 600; letter-spacing: 0.3px; overflow-wrap: anywhere; }
+    .profile-bio {
+      color: #bbb; font-size: 14px; line-height: 1.5;
+      margin-top: 6px; max-width: 620px; white-space: pre-wrap; overflow-wrap: anywhere;
+    }
+    .profile-meta { color: #666; font-size: 13px; margin-top: 8px; }
+    .profile-meta b { color: #FFDD00; font-weight: 600; }
+    .profile-actions { display: flex; gap: 8px; }
+    .profile-empty { text-align: center; color: #666; font-size: 14px; padding: 60px 20px; }
+    .profile-empty strong { display: block; color: #fff; font-size: 17px; font-weight: 500; margin-bottom: 8px; }
+
+    .tabs { display: flex; gap: 4px; margin-top: 26px; border-bottom: 1px solid #222; }
+    .tab {
+      background: none; border: 0; border-bottom: 2px solid transparent;
+      margin-bottom: -1px; padding: 12px 14px;
+      color: #888; font: inherit; font-size: 14px; cursor: pointer;
+    }
+    .tab:hover { color: #fff; }
+    .tab.on { color: #fff; border-bottom-color: #FFDD00; }
+    .tab .n { color: #666; margin-left: 7px; font-variant-numeric: tabular-nums; }
+
+    .add-coa { display: flex; gap: 8px; margin-top: 16px; max-width: 420px; }
+    .add-coa .search-input { flex: 1; width: auto; }
+
+    @media (max-width: 768px) {
+      .profile-inner { padding: 16px 10px 0; }
+      .profile-head { gap: 14px; margin-top: 14px; }
+      .profile-name { font-size: 21px; }
+      .profile-actions { flex: 1 1 100%; }
+      .profile-actions .btn { flex: 1; }
+      .add-coa { max-width: none; }
+    }
+
+    /* ---------------------------------------------------- dialogs */
+    dialog.dlg {
+      position: fixed; inset: 0; margin: auto;
+      width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 32px);
+      background: #111; color: #fff;
+      border: 1px solid #2a2a2a; border-radius: 14px;
+      padding: 26px 24px 22px; overflow-y: auto;
+    }
+    dialog.dlg::backdrop { background: rgba(0,0,0,0.72); }
+    .dlg h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; padding-right: 28px; }
+    .dlg .muted { color: #888; font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
+    .dlg-x {
+      position: absolute; top: 12px; right: 12px;
+      width: 32px; height: 32px; border-radius: 8px;
+      background: none; border: 0; color: #888; font-size: 22px; line-height: 1; cursor: pointer;
+    }
+    .dlg-x:hover { background: #1f1f1f; color: #fff; }
+    .dlg .or {
+      display: flex; align-items: center; gap: 12px;
+      color: #555; font-size: 12px; margin: 16px 0;
+    }
+    .dlg .or::before, .dlg .or::after { content: ''; flex: 1; height: 1px; background: #222; }
+    .field, .at-field {
+      width: 100%; background: #1a1a1a; border: 1px solid #333; border-radius: 8px;
+      color: #fff; font: inherit; font-size: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .field { padding: 11px 12px; }
+    input.field { height: 44px; margin-bottom: 10px; }
+    textarea.field { resize: vertical; min-height: 76px; line-height: 1.45; }
+    .field:focus, .at-field:focus-within { outline: none; border-color: #FFDD00; background: #202020; }
+    .at-field { display: flex; align-items: center; height: 44px; padding: 0 12px; }
+    .at-field span { color: #666; margin-right: 2px; }
+    .at-field input {
+      flex: 1; min-width: 0; height: 100%;
+      background: none; border: 0; color: #fff; font: inherit; font-size: 14px;
+    }
+    .at-field input:focus { outline: none; }
+    .lbl { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin: 16px 0 6px; }
+    .hint { color: #666; font-size: 12px; }
+    small.hint { display: block; margin-top: 6px; }
+    .msg { font-size: 13px; line-height: 1.45; margin-top: 12px; color: #bbb; min-height: 1px; }
+    .msg:empty { display: none; }
+    .msg.ok { color: #9be39b; }
+    .msg.err { color: #ff8a8a; }
+    .dlg-row { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .avatar-edit { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+    .avatar-btns { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+
+    /* ------------------------------------------------------ toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 1200;
+      transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+      max-width: calc(100vw - 32px);
+      background: #f2f2f2; color: #111; border-radius: 999px;
+      padding: 10px 18px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
   <nav>
     <div class="nav-top">
-      <div>
-        <h1>Endless Scotty Gallery</h1>
-        <h5>Created by <a class="byline-link"
-          href="https://discord.com/users/YOUR_USER_ID"
-          target="_blank" rel="noopener">@endlessloop</a></h5>
-        <div id="counter">Loading registry…</div>
+      <div class="nav-left">
+        <button class="control-btn menu-toggle" id="drawerBtn" aria-label="Open menu"
+                aria-expanded="false" aria-controls="drawer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="nav-title">
+          <h1>Endless Scotty Gallery</h1>
+          <h5>Created by <a class="byline-link"
+            href="https://discord.com/users/YOUR_USER_ID"
+            target="_blank" rel="noopener">@endlessloop</a></h5>
+          <div id="counter">Loading registry…</div>
+        </div>
       </div>
       <div class="nav-center" id="navCenter">
         <input type="text" class="search-input" id="search"
                placeholder="Search models and notes, or a COA #"
                autocomplete="off" spellcheck="false">
-        <button class="control-btn" id="randomBtn" title="Random order">🎲</button>
-        <button class="control-btn active" id="seqBtn" title="Sequential order">🔢</button>
-        <button class="control-btn" id="newestBtn" title="Newest first">🆕</button>
       </div>
       <div class="mobile-controls">
-        <button class="control-btn" id="searchToggleBtn" title="Search">🔍</button>
-        <button class="control-btn" id="randomBtnM" title="Random order">🎲</button>
-        <button class="control-btn active" id="seqBtnM" title="Sequential order">🔢</button>
-        <button class="control-btn" id="newestBtnM" title="Newest first">🆕</button>
+        <button class="control-btn" id="searchToggleBtn" title="Search" aria-label="Search">🔍</button>
       </div>
     </div>
     <div class="chips-wrap">
@@ -344,16 +565,99 @@
   <div class="gallery" id="gallery"></div>
   <div class="status" id="status"></div>
 
+  <!-- ============================================ accounts (see module) -->
+  <section class="profile" id="profile" hidden>
+    <div class="profile-inner">
+      <button class="link-btn" id="profileBack">← Back to gallery</button>
+      <div class="profile-head" id="profileHead"></div>
+      <div class="tabs" id="profileTabs" role="tablist">
+        <button class="tab on" role="tab" data-tab="collection">Collection<span class="n" id="nOwn"></span></button>
+        <button class="tab" role="tab" data-tab="wishlist">Wishlist<span class="n" id="nWant"></span></button>
+      </div>
+      <form class="add-coa" id="addCoa" hidden>
+        <input class="search-input" id="addCoaInput" inputmode="numeric"
+               placeholder="Add by COA #, e.g. A070111" autocomplete="off">
+        <button class="btn primary" type="submit" id="addCoaBtn">Add</button>
+      </form>
+    </div>
+    <div class="gallery" id="profileGrid"></div>
+    <div class="status" id="profileStatus"></div>
+  </section>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-label="Menu" inert>
+    <div class="drawer-top">
+      <span class="drawer-brand">Endless Scotty Gallery</span>
+      <button class="dlg-x" id="drawerClose" aria-label="Close menu">×</button>
+    </div>
+    <!-- Filled in by the accounts module; stays hidden if it's not configured. -->
+    <div class="drawer-sec drawer-acct" id="drawerAcct" hidden></div>
+    <div class="drawer-sec">
+      <div class="drawer-lbl">Order</div>
+      <button class="drawer-item active" id="seqBtn"><span class="di-ico">🔢</span>Sequential</button>
+      <button class="drawer-item" id="newestBtn"><span class="di-ico">🆕</span>Newest first</button>
+      <button class="drawer-item" id="randomBtn"><span class="di-ico">🎲</span>Random</button>
+    </div>
+    <div class="drawer-foot">
+      Created by <a class="byline-link" href="https://discord.com/users/YOUR_USER_ID"
+        target="_blank" rel="noopener">@endlessloop</a><br>
+      Images and records from the
+      <a class="byline-link" href="https://www.scottycameron.com/authentication/registry/default.aspx"
+        target="_blank" rel="noopener">Scotty Cameron registry</a>.
+    </div>
+  </aside>
+
+  <dialog class="dlg" id="signinDlg">
+    <button class="dlg-x" data-close aria-label="Close">×</button>
+    <h2>Sign in</h2>
+    <p class="muted" id="signinWhy">Track the putters you own and the COAs you're hunting, and get a profile you can share.</p>
+    <button class="btn wide google" id="googleBtn" type="button">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2c-2 1.5-4.5 2.4-7.2 2.4-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+      Continue with Google
+    </button>
+    <div class="or"><span>or</span></div>
+    <form id="emailForm">
+      <input class="field" type="email" id="emailInput" required
+             placeholder="you@example.com" autocomplete="email">
+      <button class="btn wide primary" type="submit" id="emailBtn">Email me a sign-in link</button>
+    </form>
+    <p class="msg" id="signinMsg" role="status"></p>
+  </dialog>
+
+  <dialog class="dlg" id="editDlg">
+    <form id="editForm" method="dialog">
+      <button class="dlg-x" type="button" data-close aria-label="Close">×</button>
+      <h2 id="editTitle">Edit profile</h2>
+      <p class="muted" id="editIntro" hidden>Pick a username to finish setting up. It's how people will find your collection.</p>
+      <div class="avatar-edit">
+        <div id="editAvatar"></div>
+        <div class="avatar-btns">
+          <label class="btn">Upload photo<input type="file" id="avatarFile" accept="image/*" hidden></label>
+          <button class="link-btn" type="button" id="avatarRemove">Remove</button>
+        </div>
+      </div>
+      <label class="lbl" for="unameInput">Username</label>
+      <div class="at-field"><span>@</span><input id="unameInput" maxlength="20" required
+           autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+      <small class="hint">3–20 characters: a–z, 0–9 and underscore.</small>
+      <label class="lbl" for="bioInput">Bio <span class="hint" id="bioCount">0/160</span></label>
+      <textarea class="field" id="bioInput" maxlength="160" rows="3"
+                placeholder="Newport 2 guy. Hunting a 2002 Pro Platinum."></textarea>
+      <p class="msg err" id="editMsg" role="alert"></p>
+      <div class="dlg-row">
+        <button class="btn" type="button" data-close>Cancel</button>
+        <button class="btn primary" type="submit" id="saveBtn">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 'use strict';
 
 const MEDIA   = 'https://media.scottycameron.com/images/authentication/putters/';
 
-// COAs the scrape hasn't reached yet. These have no model, notes, or known
-// variants, so they fall back to the old behaviour: try a/b/c, hide on
-// failure. Fold them into gallery.bin by scraping the gap, then delete this.
-const BLIND_RANGES = [[75997, 78000]];
-const EXTRA_COAS   = [84437];
 const BATCH   = 30;
 const CHIPS   = ['009','GSS','Rat','Lefty','Garage','Timeless','Masterful',
                  'Teryllium','Cameron & Co','Black Pearl','Bronze','Oil Can',
@@ -418,10 +722,6 @@ async function loadGallery() {
   COAS = [];
   for (let i = 0; i < MASK.length; i++) if (MASK[i] & 1) COAS.push(i);
   INDEXED_COUNT = COAS.length;
-  for (const [lo, hi] of BLIND_RANGES)
-    for (let i = Math.max(lo, MASK.length); i <= hi; i++) COAS.push(i);
-  for (const n of EXTRA_COAS) if (!isIndexed(n)) COAS.push(n);
-  COAS.sort((a, b) => a - b);
 }
 
 async function loadFilters() {
@@ -547,7 +847,7 @@ async function apply() {
   const m = raw.match(coaPattern);
   if (m && !active.size) {
     const n = parseInt(m[1], 10);
-    if (isIndexed(n) || COAS.includes(n)) return showOne(n);
+    if (isIndexed(n)) return showOne(n);
     if (n > 0) return showEmpty(`No putter registered at ${pad(n)}.`);
   }
 
@@ -628,6 +928,9 @@ function card(coa, variant) {
     `<div class="card-coa">${pad(coa)}</div>`;
 
   c.append(img, sk, meta);
+  c.dataset.coa = coa;
+  // The accounts module (below) adds collection/wishlist buttons here.
+  if (window.onCard) window.onCard(c, coa);
   return c;
 }
 
@@ -727,21 +1030,47 @@ el.search.addEventListener('input', e => {
 });
 el.search.addEventListener('focus', loadIndex, { once: true });
 
-const MODES = { random: ['randomBtn','randomBtnM'],
-                seq:    ['seqBtn','seqBtnM'],
-                newest: ['newestBtn','newestBtnM'] };
+const MODES = { random: 'randomBtn', seq: 'seqBtn', newest: 'newestBtn' };
 
 function setMode(mode) {
   sort = mode;
-  for (const [name, ids] of Object.entries(MODES))
-    for (const id of ids)
-      document.getElementById(id).classList.toggle('active', name === mode);
+  for (const [name, id] of Object.entries(MODES)) {
+    const b = document.getElementById(id);
+    b.classList.toggle('active', name === mode);
+    b.setAttribute('aria-pressed', name === mode);
+  }
+  closeDrawer();
   apply();
 }
 
-for (const [name, ids] of Object.entries(MODES))
-  for (const id of ids)
-    document.getElementById(id).onclick = () => setMode(name);
+for (const [name, id] of Object.entries(MODES))
+  document.getElementById(id).onclick = () => setMode(name);
+
+// ------------------------------------------------------------- drawer
+const drawer = document.getElementById('drawer');
+const drawerBtn = document.getElementById('drawerBtn');
+
+function openDrawer() {
+  document.body.classList.add('drawer-open');
+  drawer.inert = false;
+  drawerBtn.setAttribute('aria-expanded', 'true');
+  (drawer.querySelector('.drawer-acct:not([hidden]) button, .drawer-item.active') ||
+   drawer.querySelector('button')).focus();
+}
+
+function closeDrawer() {
+  if (!document.body.classList.contains('drawer-open')) return;
+  const hadFocus = drawer.contains(document.activeElement);
+  document.body.classList.remove('drawer-open');
+  drawer.inert = true;
+  drawerBtn.setAttribute('aria-expanded', 'false');
+  if (hadFocus) drawerBtn.focus({ preventScroll: true });
+}
+
+drawerBtn.onclick = openDrawer;
+document.getElementById('drawerClose').onclick = closeDrawer;
+document.getElementById('scrim').onclick = closeDrawer;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 function setSearchOpen(open) {
   el.center.classList.toggle('expanded', open);
   if (open) el.search.focus(); else el.search.blur();
@@ -798,6 +1127,619 @@ el.search.addEventListener('keydown', e => {
     requestIdleCallback(() => loadIndex(), { timeout: 4000 });
   }
 })();
+</script>
+
+<script type="module">
+// ======================================================================
+// Accounts: sign-in, profiles, collection & wishlist (Supabase).
+// Fill these two in from Supabase → Project Settings → API. The anon key
+// is meant to be public; row-level security in supabase/schema.sql is
+// what keeps people to their own data. Left as-is, the gallery runs
+// exactly as before with no account UI.
+// ======================================================================
+const SUPABASE_URL      = 'https://tizhizqramqtycmnaovm.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Zq7Tz9kcblxQKOj3m-PSDg_9xpfQ0X4';
+
+const CONFIGURED = !SUPABASE_URL.includes('YOUR-PROJECT') && !SUPABASE_ANON_KEY.startsWith('YOUR-');
+
+const ICON = {
+  star:  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 3 4.5 6.7 4.5c2.1 0 3.7 1.1 5.3 3 1.6-1.9 3.2-3 5.3-3 3.7 0 5.8 3.7 4.3 7.2C19.5 16.4 12 21 12 21z"/></svg>',
+  user:  '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg>',
+  out:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg>',
+};
+
+const KIND = {
+  own:  { table: 'collection', label: 'collection', add: 'Add to collection',  remove: 'In your collection — tap to remove' },
+  want: { table: 'wishlist',   label: 'wishlist',   add: 'Add to wishlist',    remove: 'On your wishlist — tap to remove' },
+};
+
+const $ = id => document.getElementById(id);
+const ui = {
+  drawerAcct: $('drawerAcct'),
+  signin: $('signinDlg'), signinWhy: $('signinWhy'), signinMsg: $('signinMsg'),
+  emailForm: $('emailForm'), emailInput: $('emailInput'), emailBtn: $('emailBtn'),
+  googleBtn: $('googleBtn'),
+  edit: $('editDlg'), editForm: $('editForm'), editTitle: $('editTitle'), editIntro: $('editIntro'),
+  editAvatar: $('editAvatar'), avatarFile: $('avatarFile'), avatarRemove: $('avatarRemove'),
+  uname: $('unameInput'), bio: $('bioInput'), bioCount: $('bioCount'),
+  editMsg: $('editMsg'), saveBtn: $('saveBtn'),
+  profile: $('profile'), back: $('profileBack'), head: $('profileHead'),
+  tabs: $('profileTabs'), nOwn: $('nOwn'), nWant: $('nWant'),
+  addForm: $('addCoa'), addInput: $('addCoaInput'), addBtn: $('addCoaBtn'),
+  grid: $('profileGrid'), pStatus: $('profileStatus'),
+  toast: $('toast'),
+};
+
+let sb = null;
+let me = null;              // auth user
+let myProfile = null;       // row from profiles
+let owned = new Set();      // COA numbers
+let wanted = new Set();
+let profileView = null;            // { profile, own: [], want: [], tab } when a profile is open
+let galleryScroll = 0;
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, ch =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+if (CONFIGURED) boot();
+
+// ------------------------------------------------------------------ boot
+async function boot() {
+  // Hook card creation first: the gallery may already be rendering.
+  window.onCard = decorateCard;
+  document.querySelectorAll('.putter-card').forEach(c => decorateCard(c, +c.dataset.coa));
+  ui.drawerAcct.hidden = false;
+  renderDrawerAcct();
+  wireUI();
+
+  let createClient;
+  try {
+    ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+  } catch (e) {
+    console.error('Supabase failed to load', e);
+    ui.drawerAcct.hidden = true;
+    return;
+  }
+
+  sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+  });
+
+  // Errors from a failed magic link / OAuth come back in the URL.
+  const qs = new URLSearchParams(location.search);
+  const authErr = qs.get('error_description');
+
+  const { data: { session } } = await sb.auth.getSession();
+  cleanAuthParams();
+  if (authErr) toast(authErr);
+
+  // Don't await Supabase calls inside this callback (it can deadlock the
+  // auth lock); hand off to the next tick instead.
+  sb.auth.onAuthStateChange((_evt, s) => setTimeout(() => setSession(s), 0));
+  await setSession(session);
+
+  window.addEventListener('hashchange', route);
+  route();
+}
+
+function cleanAuthParams() {
+  const u = new URL(location.href);
+  let dirty = false;
+  for (const k of ['code', 'error', 'error_code', 'error_description']) {
+    if (u.searchParams.has(k)) { u.searchParams.delete(k); dirty = true; }
+  }
+  if (dirty) history.replaceState(null, '', u.pathname + u.search + u.hash);
+}
+
+// --------------------------------------------------------------- session
+async function setSession(session) {
+  const user = session?.user ?? null;
+  if ((user?.id ?? null) === (me?.id ?? null)) return;
+  me = user;
+  myProfile = null;
+  owned = new Set();
+  wanted = new Set();
+
+  if (me) {
+    const [p, o, w] = await Promise.all([
+      sb.from('profiles').select('*').eq('id', me.id).maybeSingle(),
+      sb.from('collection').select('coa').eq('user_id', me.id),
+      sb.from('wishlist').select('coa').eq('user_id', me.id),
+    ]);
+    myProfile = p.data;
+    if (!myProfile) {
+      const ins = await sb.from('profiles').insert({ id: me.id }).select().single();
+      myProfile = ins.data || { id: me.id, username: null, bio: null, avatar_url: null };
+    }
+    owned  = new Set((o.data || []).map(r => r.coa));
+    wanted = new Set((w.data || []).map(r => r.coa));
+  }
+
+  renderDrawerAcct();
+  repaintCards();
+  if (profileView) renderProfile();
+
+  if (me) {
+    await runPending();
+    if (!myProfile.username) openEdit(true);
+  }
+}
+
+// ----------------------------------------------------------- card buttons
+function decorateCard(c, coa) {
+  if (c.querySelector('.card-actions')) return;
+  const box = document.createElement('div');
+  box.className = 'card-actions';
+  box.innerHTML =
+    `<button class="ca ca-own"  data-kind="own">${ICON.star}</button>` +
+    `<button class="ca ca-want" data-kind="want">${ICON.heart}</button>`;
+  box.addEventListener('click', e => {
+    e.stopPropagation();          // don't open the registry page
+    const b = e.target.closest('button');
+    if (b) toggle(b.dataset.kind, coa);
+  });
+  c.appendChild(box);
+  paintCard(c, coa);
+}
+
+function paintCard(c, coa) {
+  for (const b of c.querySelectorAll('.ca')) {
+    const kind = b.dataset.kind;
+    const on = (kind === 'own' ? owned : wanted).has(coa);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    b.title = on ? KIND[kind].remove : KIND[kind].add;
+    b.setAttribute('aria-label', `${b.title}: ${pad(coa)}`);
+  }
+}
+
+function repaintCards(coa) {
+  const sel = coa == null ? '.putter-card' : `.putter-card[data-coa="${coa}"]`;
+  document.querySelectorAll(sel).forEach(c => paintCard(c, +c.dataset.coa));
+}
+
+async function toggle(kind, coa, { forceAdd = false } = {}) {
+  if (!me) {
+    try { sessionStorage.setItem('esg-pending', JSON.stringify({ kind, coa })); } catch {}
+    return openSignIn(`Sign in to add ${pad(coa)} to your ${KIND[kind].label}.`);
+  }
+  const set = kind === 'own' ? owned : wanted;
+  const adding = forceAdd || !set.has(coa);
+  if (forceAdd && set.has(coa)) {
+    toast(`${pad(coa)} is already in your ${KIND[kind].label}`);
+    return true;
+  }
+  // Owning something takes it off your wishlist.
+  const alsoUnwant = adding && kind === 'own' && wanted.has(coa);
+
+  // Optimistic update, rolled back on failure.
+  adding ? set.add(coa) : set.delete(coa);
+  if (alsoUnwant) wanted.delete(coa);
+  repaintCards(coa);
+  renderDrawerAcct();
+  syncOwnProfile(kind, coa, adding, alsoUnwant);
+
+  try {
+    const t = sb.from(KIND[kind].table);
+    const { error } = adding
+      ? await t.insert({ user_id: me.id, coa })
+      : await t.delete().match({ user_id: me.id, coa });
+    if (error && error.code !== '23505') throw error;   // 23505: already there
+    if (alsoUnwant) await sb.from('wishlist').delete().match({ user_id: me.id, coa });
+    toast(adding
+      ? `${pad(coa)} added to your ${KIND[kind].label}${alsoUnwant ? ' (removed from wishlist)' : ''}`
+      : `${pad(coa)} removed from your ${KIND[kind].label}`);
+    return true;
+  } catch (e) {
+    console.error(e);
+    adding ? set.delete(coa) : set.add(coa);
+    if (alsoUnwant) wanted.add(coa);
+    repaintCards(coa);
+    renderDrawerAcct();
+    if (profileView && profileView.profile.id === me.id) await loadProfile(profileView.profile.username, profileView.tab);
+    toast("Couldn't save that. Try again in a moment.");
+    return false;
+  }
+}
+
+async function runPending() {
+  let p = null;
+  try { p = JSON.parse(sessionStorage.getItem('esg-pending')); sessionStorage.removeItem('esg-pending'); } catch {}
+  if (p && KIND[p.kind] && Number.isInteger(p.coa)) await toggle(p.kind, p.coa, { forceAdd: true });
+}
+
+// --------------------------------------------------------- account button
+function avatarHTML(p, cls) {
+  const url = p?.avatar_url;
+  if (url && url.startsWith(SUPABASE_URL + '/storage/')) {
+    return `<img class="avatar ${cls}" src="${esc(url)}" alt="">`;
+  }
+  const letter = (p?.username || me?.email || '?').charAt(0);
+  return `<span class="avatar ${cls}" aria-hidden="true">${esc(letter)}</span>`;
+}
+
+// The account block at the top of the drawer.
+function renderDrawerAcct() {
+  const d = ui.drawerAcct;
+  if (!me) {
+    d.innerHTML =
+      `<div class="drawer-lbl">Your putters</div>
+       <p class="drawer-pitch">Sign in to track the putters you own and the COAs you're hunting, and get a profile you can share.</p>
+       <button class="btn wide primary" data-act="signin">Sign in</button>`;
+    return;
+  }
+  const name = myProfile?.username;
+  d.innerHTML =
+    `<div class="drawer-who">${avatarHTML(myProfile, 'sm')}
+       <div><b>${name ? '@' + esc(name) : 'Finish your profile'}</b><small>${esc(me.email || '')}</small></div>
+     </div>
+     <button class="drawer-item" data-act="collection"><span class="di-ico">${ICON.star}</span>My collection<span class="n">${owned.size}</span></button>
+     <button class="drawer-item" data-act="wishlist"><span class="di-ico">${ICON.heart}</span>My wishlist<span class="n">${wanted.size}</span></button>
+     <button class="drawer-item" data-act="edit"><span class="di-ico">${ICON.user}</span>Edit profile</button>
+     <button class="drawer-item" data-act="signout"><span class="di-ico">${ICON.out}</span>Sign out</button>`;
+}
+
+// -------------------------------------------------------------- sign in
+function openSignIn(why) {
+  ui.signinWhy.textContent = why ||
+    "Track the putters you own and the COAs you're hunting, and get a profile you can share.";
+  ui.signinMsg.textContent = '';
+  ui.signinMsg.className = 'msg';
+  ui.emailBtn.disabled = false;
+  ui.signin.showModal();
+}
+
+const redirectTo = () => location.origin + location.pathname;
+
+async function emailSignIn(e) {
+  e.preventDefault();
+  if (!sb) return;
+  const email = ui.emailInput.value.trim();
+  ui.emailBtn.disabled = true;
+  ui.signinMsg.className = 'msg';
+  ui.signinMsg.textContent = 'Sending…';
+  const { error } = await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirectTo() } });
+  if (error) {
+    ui.emailBtn.disabled = false;
+    ui.signinMsg.className = 'msg err';
+    ui.signinMsg.textContent = error.status === 429
+      ? 'Too many attempts. Wait a minute and try again.'
+      : error.message;
+  } else {
+    ui.signinMsg.className = 'msg ok';
+    ui.signinMsg.textContent = `Check ${email} for a sign-in link. Open it in this browser.`;
+  }
+}
+
+async function googleSignIn() {
+  if (!sb) return;
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectTo() } });
+  if (error) { ui.signinMsg.className = 'msg err'; ui.signinMsg.textContent = error.message; }
+}
+
+// --------------------------------------------------------- edit profile
+let pendingAvatar;   // undefined = unchanged, null = remove, Blob = new
+
+function openEdit(setup = false) {
+  if (!me) return openSignIn();
+  pendingAvatar = undefined;
+  ui.editTitle.textContent = setup ? 'Welcome!' : 'Edit profile';
+  ui.editIntro.hidden = !setup;
+  ui.uname.value = myProfile?.username || '';
+  ui.bio.value = myProfile?.bio || '';
+  ui.bioCount.textContent = `${ui.bio.value.length}/160`;
+  ui.editMsg.textContent = '';
+  ui.saveBtn.disabled = false;
+  ui.editAvatar.innerHTML = avatarHTML({ ...myProfile, username: ui.uname.value }, 'md');
+  ui.avatarRemove.hidden = !myProfile?.avatar_url;
+  ui.edit.showModal();
+  if (setup) ui.uname.focus();
+}
+
+// Center-crop to a square and downscale to 256px JPEG before upload, so a
+// 12 MP phone photo becomes ~30 KB.
+async function squareJPEG(file, size = 256) {
+  const bmp = await createImageBitmap(file);
+  const s = Math.min(bmp.width, bmp.height);
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, size, size);
+  bmp.close?.();
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('encode failed')), 'image/jpeg', 0.86));
+}
+
+async function onAvatarPicked() {
+  const f = ui.avatarFile.files[0];
+  ui.avatarFile.value = '';
+  if (!f) return;
+  if (!f.type.startsWith('image/')) { ui.editMsg.textContent = 'That file isn\'t an image.'; return; }
+  try {
+    pendingAvatar = await squareJPEG(f);
+    const url = URL.createObjectURL(pendingAvatar);
+    ui.editAvatar.innerHTML = `<img class="avatar md" src="${url}" alt="">`;
+    ui.avatarRemove.hidden = false;
+    ui.editMsg.textContent = '';
+  } catch {
+    ui.editMsg.textContent = "Couldn't read that image. Try a JPG or PNG.";
+  }
+}
+
+async function saveProfile(e) {
+  e.preventDefault();
+  const username = ui.uname.value.trim().toLowerCase();
+  const bio = ui.bio.value.trim().slice(0, 160) || null;
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    ui.editMsg.textContent = 'Usernames are 3–20 characters: a–z, 0–9 and underscore.';
+    return;
+  }
+  ui.saveBtn.disabled = true;
+  ui.editMsg.textContent = '';
+  try {
+    let avatar_url = myProfile?.avatar_url ?? null;
+    const path = `${me.id}/avatar.jpg`;
+    if (pendingAvatar instanceof Blob) {
+      const up = await sb.storage.from('avatars').upload(path, pendingAvatar,
+        { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
+      if (up.error) throw up.error;
+      avatar_url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + `?v=${Date.now()}`;
+    } else if (pendingAvatar === null) {
+      await sb.storage.from('avatars').remove([path]);
+      avatar_url = null;
+    }
+
+    const { data, error } = await sb.from('profiles')
+      .update({ username, bio, avatar_url }).eq('id', me.id).select().single();
+    if (error) {
+      if (error.code === '23505') throw new Error(`@${username} is taken. Try another.`);
+      if (error.code === '23514') throw new Error('That username or bio isn\'t allowed.');
+      throw error;
+    }
+    const oldName = myProfile?.username;
+    myProfile = data;
+    ui.edit.close();
+    renderDrawerAcct();
+    toast('Profile saved');
+    if (profileView && profileView.profile.id === me.id) {
+      if (oldName !== username) location.hash = `#/u/${username}`;
+      else { profileView.profile = data; renderProfile(); }
+    }
+  } catch (err) {
+    console.error(err);
+    ui.editMsg.textContent = err.message || "Couldn't save your profile.";
+    ui.saveBtn.disabled = false;
+  }
+}
+
+// -------------------------------------------------------------- routing
+// #/u/<username>            → that collector's collection
+// #/u/<username>/wishlist   → their wishlist
+function route() {
+  const m = location.hash.match(/^#\/u\/([A-Za-z0-9_]{1,20})(?:\/(collection|wishlist))?\/?$/);
+  if (m) loadProfile(m[1].toLowerCase(), m[2] || 'collection');
+  else if (profileView) closeProfile();
+}
+
+function goGallery() {
+  if (!profileView && !location.hash) return;
+  history.pushState(null, '', location.pathname + location.search);
+  closeProfile();
+}
+
+function goProfile(username, tab) {
+  const h = `#/u/${username}${tab === 'wishlist' ? '/wishlist' : ''}`;
+  if (location.hash === h) route(); else location.hash = h;
+}
+
+function showProfileShell() {
+  if (!profileView) galleryScroll = scrollY;
+  el.gallery.hidden = true;
+  el.status.hidden = true;
+  document.querySelector('.chips-wrap').hidden = true;
+  ui.profile.hidden = false;
+  closeDrawer();
+  measureNav();
+}
+
+function closeProfile() {
+  profileView = null;
+  ui.profile.hidden = true;
+  ui.grid.innerHTML = '';
+  el.gallery.hidden = false;
+  el.status.hidden = false;
+  document.querySelector('.chips-wrap').hidden = false;
+  measureNav();
+  scrollTo(0, galleryScroll);
+}
+
+async function loadProfile(username, tab) {
+  const firstOpen = !profileView;
+  showProfileShell();
+  if (firstOpen) scrollTo(0, 0);
+  if (!sb) return;
+  if (profileView?.profile.username !== username) {
+    ui.head.innerHTML = '';
+    ui.tabs.hidden = true;
+    ui.addForm.hidden = true;
+    ui.grid.innerHTML = '';
+    ui.pStatus.className = 'status';
+    ui.pStatus.innerHTML = '<span class="spinner"></span>Loading profile…';
+  }
+
+  const { data: profile } = await sb.from('profiles')
+    .select('id, username, bio, avatar_url, created_at').eq('username', username).maybeSingle();
+  if (!profile) {
+    profileView = { profile: { username }, own: [], want: [], tab, missing: true };
+    ui.head.innerHTML = '';
+    ui.tabs.hidden = true;
+    ui.addForm.hidden = true;
+    ui.grid.innerHTML = '';
+    ui.pStatus.className = 'status';
+    ui.pStatus.innerHTML = `<div class="profile-empty"><strong>No collector named @${esc(username)}</strong>Check the spelling, or head back to the gallery.</div>`;
+    return;
+  }
+
+  const [o, w] = await Promise.all([
+    sb.from('collection').select('coa').eq('user_id', profile.id).order('added_at', { ascending: false }),
+    sb.from('wishlist').select('coa').eq('user_id', profile.id).order('added_at', { ascending: false }),
+    loadIndex(),   // model names for the cards
+  ]);
+  profileView = {
+    profile, tab,
+    own:  (o.data || []).map(r => r.coa),
+    want: (w.data || []).map(r => r.coa),
+  };
+  renderProfile();
+}
+
+function renderProfile() {
+  if (!profileView || profileView.missing) return;
+  const p = profileView.profile;
+  const mine = !!me && me.id === p.id;
+  const since = new Date(p.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
+
+  ui.head.innerHTML =
+    avatarHTML(p, innerWidth <= 768 ? 'md' : 'lg') +
+    `<div class="profile-id">
+       <div class="profile-name">@${esc(p.username)}</div>
+       ${p.bio ? `<div class="profile-bio">${esc(p.bio)}</div>` : ''}
+       <div class="profile-meta"><b>${profileView.own.length}</b> in collection · <b>${profileView.want.length}</b> on wishlist · since ${esc(since)}</div>
+     </div>
+     <div class="profile-actions">
+       ${mine ? '<button class="btn" data-act="edit">Edit profile</button>' : ''}
+       <button class="btn" data-act="share">Copy link</button>
+     </div>`;
+
+  ui.tabs.hidden = false;
+  ui.nOwn.textContent = profileView.own.length;
+  ui.nWant.textContent = profileView.want.length;
+  for (const t of ui.tabs.querySelectorAll('.tab')) {
+    const on = t.dataset.tab === profileView.tab;
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-selected', on);
+  }
+
+  ui.addForm.hidden = !mine;
+  ui.addBtn.textContent = profileView.tab === 'wishlist' ? 'Add to wishlist' : 'Add to collection';
+  renderGrid();
+}
+
+function renderGrid() {
+  const list = profileView.tab === 'wishlist' ? profileView.want : profileView.own;
+  const mine = !!me && me.id === profileView.profile.id;
+  ui.grid.innerHTML = '';
+  ui.pStatus.className = 'status';
+  ui.pStatus.innerHTML = '';
+  if (!list.length) {
+    const what = profileView.tab === 'wishlist' ? 'wishlist' : 'collection';
+    ui.pStatus.innerHTML = mine
+      ? `<div class="profile-empty"><strong>Your ${what} is empty</strong>` +
+        `Tap the ${profileView.tab === 'wishlist' ? '♥' : '★'} on any putter in the gallery, or add one by COA number above.</div>`
+      : `<div class="profile-empty"><strong>Nothing here yet</strong>@${esc(profileView.profile.username)} hasn't added anything to their ${what}.</div>`;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  for (const coa of list) frag.appendChild(card(coa));
+  ui.grid.appendChild(frag);
+  ui.grid.querySelectorAll('img').forEach(im => { imgObserver.observe(im); keepObserver.observe(im); });
+}
+
+// Keep your own open profile in step with toggles made anywhere.
+function syncOwnProfile(kind, coa, adding, alsoUnwant) {
+  if (!profileView || profileView.missing || !me || profileView.profile.id !== me.id) return;
+  const key = kind === 'own' ? 'own' : 'want';
+  profileView[key] = profileView[key].filter(n => n !== coa);
+  if (adding) profileView[key].unshift(coa);
+  if (alsoUnwant) profileView.want = profileView.want.filter(n => n !== coa);
+  renderProfile();
+}
+
+async function addByNumber(e) {
+  e.preventDefault();
+  const m = ui.addInput.value.trim().match(coaPattern);
+  const n = m ? parseInt(m[1], 10) : NaN;
+  if (!n) return toast('Enter a COA number, like A070111.');
+  if (!isIndexed(n)) return toast(`${pad(n)} isn't in the registry index.`);
+  const ok = await toggle(profileView.tab === 'wishlist' ? 'want' : 'own', n, { forceAdd: true });
+  if (ok) ui.addInput.value = '';
+}
+
+// ------------------------------------------------------------ wiring
+function wireUI() {
+  ui.emailForm.addEventListener('submit', emailSignIn);
+  ui.googleBtn.addEventListener('click', googleSignIn);
+
+  for (const d of [ui.signin, ui.edit]) {
+    d.addEventListener('click', e => {
+      if (e.target.closest('[data-close]')) return d.close();
+      if (e.target !== d) return;
+      // A click on the dialog element itself is either its padding or the
+      // backdrop; only the backdrop (outside the box) should close it.
+      const r = d.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) d.close();
+    });
+  }
+
+  ui.editForm.addEventListener('submit', saveProfile);
+  ui.avatarFile.addEventListener('change', onAvatarPicked);
+  ui.avatarRemove.addEventListener('click', () => {
+    pendingAvatar = null;
+    ui.editAvatar.innerHTML = avatarHTML({ username: ui.uname.value || myProfile?.username }, 'md');
+    ui.avatarRemove.hidden = true;
+  });
+  ui.uname.addEventListener('input', () => {
+    const v = ui.uname.value.toLowerCase().replace(/[^a-z0-9_]/g, '');
+    if (v !== ui.uname.value) ui.uname.value = v;
+  });
+  ui.bio.addEventListener('input', () => ui.bioCount.textContent = `${ui.bio.value.length}/160`);
+
+  ui.drawerAcct.addEventListener('click', async e => {
+    const act = e.target.closest('button')?.dataset.act;
+    if (!act) return;
+    closeDrawer();
+    if (act === 'signin') openSignIn();
+    if (act === 'edit') openEdit();
+    if (act === 'collection' || act === 'wishlist') {
+      myProfile?.username ? goProfile(myProfile.username, act) : openEdit(true);
+    }
+    if (act === 'signout') { await sb.auth.signOut(); toast('Signed out'); }
+  });
+
+  ui.back.addEventListener('click', goGallery);
+  document.querySelector('nav h1').addEventListener('click', goGallery);
+  ui.tabs.addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (t && profileView && t.dataset.tab !== profileView.tab) goProfile(profileView.profile.username, t.dataset.tab);
+  });
+  ui.head.addEventListener('click', async e => {
+    const act = e.target.closest('button')?.dataset.act;
+    if (act === 'edit') openEdit();
+    if (act === 'share') {
+      const url = `${location.origin}${location.pathname}#/u/${profileView.profile.username}` +
+                  (profileView.tab === 'wishlist' ? '/wishlist' : '');
+      try { await navigator.clipboard.writeText(url); toast('Link copied'); }
+      catch { prompt('Copy this link:', url); }
+    }
+  });
+  ui.addForm.addEventListener('submit', addByNumber);
+
+  // Using the gallery controls while a profile is open takes you back.
+  document.addEventListener('click', e => {
+    if (profileView && e.target.closest('.chip, #randomBtn, #seqBtn, #newestBtn')) goGallery();
+  }, true);
+  el.search.addEventListener('input', () => { if (profileView) goGallery(); });
+}
+
+let toastTimer;
+function toast(text) {
+  ui.toast.textContent = text;
+  ui.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 2600);
+}
 </script>
 
 <!-- Cloudflare Web Analytics -->

@@ -1,0 +1,7 @@
+# Allowlist: only what the live site needs gets committed (and published by
+# GitHub Pages). Everything else in this folder stays local.
+/*
+!/.gitignore
+!/index.html
+!/CNAME
+!/data/
