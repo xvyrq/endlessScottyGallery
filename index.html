@@ -1420,6 +1420,7 @@ async function googleSignIn() {
 
 // --------------------------------------------------------- edit profile
 let pendingAvatar;   // undefined = unchanged, null = remove, Blob = new
+const AVATAR_GIF_MAX = 2 * 1024 * 1024;   // matches the bucket's size limit
 
 function openEdit(setup = false) {
   if (!me) return openSignIn();
@@ -1456,6 +1457,19 @@ async function onAvatarPicked() {
   ui.avatarFile.value = '';
   if (!f) return;
   if (!f.type.startsWith('image/')) { ui.editMsg.textContent = 'That file isn\'t an image.'; return; }
+  // GIFs go up untouched so they stay animated (resizing in the browser
+  // would flatten them to one frame). Everything else is shrunk to a JPEG.
+  if (f.type === 'image/gif') {
+    if (f.size > AVATAR_GIF_MAX) {
+      ui.editMsg.textContent = `That GIF is ${(f.size / 1048576).toFixed(1)} MB. Animated avatars can be up to 2 MB.`;
+      return;
+    }
+    pendingAvatar = f;
+    ui.editAvatar.innerHTML = `<img class="avatar md" src="${URL.createObjectURL(f)}" alt="">`;
+    ui.avatarRemove.hidden = false;
+    ui.editMsg.textContent = '';
+    return;
+  }
   try {
     pendingAvatar = await squareJPEG(f);
     const url = URL.createObjectURL(pendingAvatar);
@@ -1463,7 +1477,7 @@ async function onAvatarPicked() {
     ui.avatarRemove.hidden = false;
     ui.editMsg.textContent = '';
   } catch {
-    ui.editMsg.textContent = "Couldn't read that image. Try a JPG or PNG.";
+    ui.editMsg.textContent = "Couldn't read that image. Try a JPG, PNG or GIF.";
   }
 }
 
@@ -1479,14 +1493,23 @@ async function saveProfile(e) {
   ui.editMsg.textContent = '';
   try {
     let avatar_url = myProfile?.avatar_url ?? null;
-    const path = `${me.id}/avatar.jpg`;
+    const paths = { gif: `${me.id}/avatar.gif`, jpg: `${me.id}/avatar.jpg` };
     if (pendingAvatar instanceof Blob) {
+      const gif = pendingAvatar.type === 'image/gif';
+      const path = gif ? paths.gif : paths.jpg;
       const up = await sb.storage.from('avatars').upload(path, pendingAvatar,
-        { upsert: true, contentType: 'image/jpeg', cacheControl: '3600' });
-      if (up.error) throw up.error;
+        { upsert: true, contentType: gif ? 'image/gif' : 'image/jpeg', cacheControl: '3600' });
+      if (up.error) {
+        if (/mime|type/i.test(up.error.message || '')) {
+          throw new Error('Animated avatars aren\'t switched on yet. Try a JPG or PNG.');
+        }
+        throw up.error;
+      }
       avatar_url = sb.storage.from('avatars').getPublicUrl(path).data.publicUrl + `?v=${Date.now()}`;
+      // Clear out the other format so only one avatar file is kept.
+      sb.storage.from('avatars').remove([gif ? paths.jpg : paths.gif]).catch(() => {});
     } else if (pendingAvatar === null) {
-      await sb.storage.from('avatars').remove([path]);
+      await sb.storage.from('avatars').remove([paths.gif, paths.jpg]);
       avatar_url = null;
     }
 
