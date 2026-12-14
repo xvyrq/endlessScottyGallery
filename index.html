@@ -589,6 +589,7 @@
     .avatar.lg { width: 96px; height: 96px; font-size: 38px; }
     .avatar.md { width: 72px; height: 72px; font-size: 28px; }
     .avatar.sm { width: 36px; height: 36px; font-size: 15px; }
+    .avatar.xs { width: 26px; height: 26px; font-size: 12px; }
 
     /* Own / want buttons on each card. Idle ones show on hover; active
        ones stay visible so you can see what you've marked at a glance. */
@@ -671,6 +672,46 @@
     .tab.on { color: #fff; border-bottom-color: #FFDD00; }
     .tab .n { color: #666; margin-left: 7px; font-variant-numeric: tabular-nums; }
 
+    .tabs { overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { flex: 0 0 auto; }
+    .btn svg { width: 16px; height: 16px; }
+
+    /* followers / following lists */
+    .people { max-width: 760px; margin: 0 auto; padding: 8px 20px 0; }
+    .person {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 4px; border-bottom: 1px solid #1c1c1c;
+    }
+    .person-main {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
+      color: #fff; text-decoration: none; border-radius: 8px;
+    }
+    .person-main:hover b { color: #FFDD00; }
+    .person-main:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; }
+    .person-text { min-width: 0; }
+    .person-text b { display: block; font-size: 15px; font-weight: 600; }
+    .person-text small {
+      display: block; color: #888; font-size: 13px; margin-top: 2px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .person .btn { height: 34px; padding: 0 12px; }
+
+    /* activity feed */
+    .feed-title { font-size: 26px; font-weight: 600; margin-top: 18px; }
+    .feed-sub { color: #888; font-size: 14px; margin-top: 6px; }
+    .feed-item { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .feed-who {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      color: #bbb; font-size: 13px; line-height: 1.3; text-decoration: none;
+    }
+    .feed-who .avatar { width: 26px; height: 26px; font-size: 12px; }
+    .feed-who b { color: #fff; font-weight: 600; }
+    .feed-who:hover b { color: #FFDD00; }
+    .feed-who:focus-visible { outline: 2px solid #FFDD00; outline-offset: 2px; border-radius: 6px; }
+    .feed-line { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .feed-when { color: #666; }
+
     .add-coa { display: flex; gap: 8px; margin-top: 16px; max-width: 420px; }
     .add-coa .search-input { flex: 1; width: auto; }
 
@@ -681,6 +722,14 @@
       .profile-actions { flex: 1 1 100%; }
       .profile-actions .btn { flex: 1; }
       .add-coa { max-width: none; }
+      .tabs { gap: 0; }
+      .tab { padding: 12px 10px; font-size: 13px; }
+      .tab .n { margin-left: 5px; }
+      .people { padding: 4px 10px 0; }
+      .feed-title { font-size: 21px; margin-top: 14px; }
+      .feed-who { font-size: 12px; gap: 6px; }
+      .feed-who .avatar { width: 22px; height: 22px; font-size: 10px; }
+      .feed-line { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
     }
 
     /* ---------------------------------------------------- dialogs */
@@ -791,6 +840,8 @@
       <div class="tabs" id="profileTabs" role="tablist">
         <button class="tab on" role="tab" data-tab="collection">Collection<span class="n" id="nOwn"></span></button>
         <button class="tab" role="tab" data-tab="wishlist">Wishlist<span class="n" id="nWant"></span></button>
+        <button class="tab" role="tab" data-tab="followers">Followers<span class="n" id="nFollowers"></span></button>
+        <button class="tab" role="tab" data-tab="following">Following<span class="n" id="nFollowing"></span></button>
       </div>
       <form class="add-coa" id="addCoa" hidden>
         <input class="search-input" id="addCoaInput" inputmode="numeric"
@@ -799,7 +850,22 @@
       </form>
     </div>
     <div class="gallery" id="profileGrid"></div>
+    <div class="people" id="peopleList" hidden></div>
     <div class="status" id="profileStatus"></div>
+  </section>
+
+  <section class="profile feed" id="feed" hidden>
+    <div class="profile-inner">
+      <button class="link-btn" id="feedBack">← Back to gallery</button>
+      <h2 class="feed-title">Activity</h2>
+      <p class="feed-sub">The latest putters collectors have added.</p>
+      <div class="tabs" id="feedTabs" role="tablist">
+        <button class="tab on" role="tab" data-tab="everyone">Everyone</button>
+        <button class="tab" role="tab" data-tab="following">Following</button>
+      </div>
+    </div>
+    <div class="gallery" id="feedList"></div>
+    <div class="status" id="feedStatus"></div>
   </section>
 
   <div class="scrim" id="scrim"></div>
@@ -825,6 +891,10 @@
     </div>
     <!-- Filled in by the accounts module; stays hidden if it's not configured. -->
     <div class="drawer-sec drawer-acct" id="drawerAcct" hidden></div>
+    <div class="drawer-sec" id="drawerCommunity" hidden>
+      <div class="drawer-lbl">Community</div>
+      <button class="drawer-item" id="activityBtn"><span class="di-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2" /></svg></span>Activity</button>
+    </div>
     <div class="drawer-sec">
       <div class="drawer-lbl">Order</div>
       <button class="drawer-item active" id="seqBtn"><span class="di-ico"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M11 5h10" /><path d="M11 12h10" /><path d="M11 19h10" /><path d="M4 4h1v5" /><path d="M4 9h2" /><path d="M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02" /></svg></span>Sequential</button>
@@ -1547,7 +1617,7 @@ const dt = {
 // The list a card belongs to: profile grid in DOM order, the gallery's full
 // result list, or just this putter (single-COA search).
 function listFor(c) {
-  const grid = c.closest('#profileGrid');
+  const grid = c.closest('#profileGrid, #feedList');
   if (grid) return [...new Set([...grid.querySelectorAll('.putter-card')].map(x => +x.dataset.coa))];
   if (c.closest('#gallery') && view.length) return view;
   return [+c.dataset.coa];
@@ -1752,6 +1822,8 @@ const ICON = {
   heart: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" /></svg>',
   user: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg>',
   chev: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m9 18 6-6-6-6" /></svg>',
+  follow: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><line x1="19" x2="19" y1="8" y2="14" /><line x1="22" x2="16" y1="11" y2="11" /></svg>',
+  following: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m16 11 2 2 4-4" /><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>',
   out: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg>',
 };
 
@@ -1772,7 +1844,11 @@ const ui = {
   profile: $('profile'), back: $('profileBack'), head: $('profileHead'),
   tabs: $('profileTabs'), nOwn: $('nOwn'), nWant: $('nWant'),
   addForm: $('addCoa'), addInput: $('addCoaInput'), addBtn: $('addCoaBtn'),
-  grid: $('profileGrid'), pStatus: $('profileStatus'),
+  grid: $('profileGrid'), pStatus: $('profileStatus'), people: $('peopleList'),
+  nFollowers: $('nFollowers'), nFollowing: $('nFollowing'),
+  feed: $('feed'), feedBack: $('feedBack'), feedTabs: $('feedTabs'),
+  feedList: $('feedList'), feedStatus: $('feedStatus'),
+  community: $('drawerCommunity'), activityBtn: $('activityBtn'),
   toast: $('toast'),
 };
 
@@ -1781,7 +1857,11 @@ let me = null;              // auth user
 let myProfile = null;       // row from profiles
 let owned = new Set();      // COA numbers
 let wanted = new Set();
-let profileView = null;            // { profile, own: [], want: [], tab } when a profile is open
+let myFollowing = new Set();       // profile ids I follow
+let profileView = null;            // { profile, own: [], want: [], tab, followers, following, people } when a profile is open
+let feedView = null;               // { tab } when the activity feed is open
+const PEOPLE_TABS = new Set(['followers', 'following']);
+const onGallery = () => !profileView && !feedView;
 let galleryScroll = 0;
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch =>
@@ -1798,6 +1878,7 @@ async function boot() {
   if (openBox && document.getElementById('detail').open) decorateDetail(openBox, +openBox.dataset.coa);
   document.querySelectorAll('.putter-card').forEach(c => decorateCard(c, +c.dataset.coa));
   ui.drawerAcct.hidden = false;
+  ui.community.hidden = false;
   renderDrawerAcct();
   wireUI();
 
@@ -1848,12 +1929,14 @@ async function setSession(session) {
   myProfile = null;
   owned = new Set();
   wanted = new Set();
+  myFollowing = new Set();
 
   if (me) {
-    const [p, o, w] = await Promise.all([
+    const [p, o, w, f] = await Promise.all([
       sb.from('profiles').select('*').eq('id', me.id).maybeSingle(),
       sb.from('collection').select('coa').eq('user_id', me.id),
       sb.from('wishlist').select('coa').eq('user_id', me.id),
+      sb.from('follows').select('followed').eq('follower', me.id),
     ]);
     myProfile = p.data;
     if (!myProfile) {
@@ -1862,11 +1945,13 @@ async function setSession(session) {
     }
     owned  = new Set((o.data || []).map(r => r.coa));
     wanted = new Set((w.data || []).map(r => r.coa));
+    myFollowing = new Set((f.data || []).map(r => r.followed));
   }
 
   renderDrawerAcct();
   repaintCards();
   if (profileView) renderProfile();
+  if (feedView) loadFeed(feedView.tab);
 
   if (me) {
     await runPending();
@@ -1959,7 +2044,7 @@ async function toggle(kind, coa, { forceAdd = false } = {}) {
     if (alsoUnwant) wanted.add(coa);
     repaintCards(coa);
     renderDrawerAcct();
-    if (profileView && profileView.profile.id === me.id) await loadProfile(profileView.profile.username, profileView.tab);
+    if (profileView && profileView.profile.id === me.id) await loadProfile(profileView.profile.username, profileView.tab, true);
     toast("Couldn't save that. Try again in a moment.");
     return false;
   }
@@ -1969,6 +2054,66 @@ async function runPending() {
   let p = null;
   try { p = JSON.parse(sessionStorage.getItem('esg-pending')); sessionStorage.removeItem('esg-pending'); } catch {}
   if (p && KIND[p.kind] && Number.isInteger(p.coa)) await toggle(p.kind, p.coa, { forceAdd: true });
+  if (p?.follow?.id && !myFollowing.has(p.follow.id)) await toggleFollow(p.follow);
+}
+
+// ---------------------------------------------------------------- follows
+async function toggleFollow(target) {           // { id, username }
+  if (!me) {
+    try { sessionStorage.setItem('esg-pending', JSON.stringify({ follow: target })); } catch {}
+    return openSignIn(`Sign in to follow @${target.username}.`);
+  }
+  if (target.id === me.id) return;
+  if (!myProfile?.username) { toast('Pick a username first'); return openEdit(true); }
+
+  const adding = !myFollowing.has(target.id);
+  const bump = d => {
+    adding ? myFollowing.add(target.id) : myFollowing.delete(target.id);
+    if (d < 0) adding ? myFollowing.delete(target.id) : myFollowing.add(target.id);
+    if (profileView && !profileView.missing) {
+      if (profileView.profile.id === target.id) profileView.followers += d * (adding ? 1 : -1);
+      if (profileView.profile.id === me.id)     profileView.following += d * (adding ? 1 : -1);
+    }
+  };
+  bump(1);
+  paintFollows();
+
+  try {
+    const t = sb.from('follows');
+    const { error } = adding
+      ? await t.insert({ follower: me.id, followed: target.id })
+      : await t.delete().match({ follower: me.id, followed: target.id });
+    if (error && error.code !== '23505') throw error;
+    toast(adding ? `Following @${target.username}` : `Unfollowed @${target.username}`);
+    // Your own Following list changes shape, so refetch it.
+    if (profileView?.profile.id === me.id && profileView.tab === 'following') loadPeople();
+  } catch (e) {
+    console.error(e);
+    bump(-1);
+    paintFollows();
+    toast("Couldn't save that. Try again in a moment.");
+  }
+}
+
+function followBtn(p, extra = '') {
+  if (me && p.id === me.id) return '';
+  const on = myFollowing.has(p.id);
+  return `<button class="btn ${on ? '' : 'primary'} ${extra}" data-act="follow"
+            data-id="${esc(p.id)}" data-name="${esc(p.username)}" aria-pressed="${on}"
+            title="${on ? `Unfollow @${esc(p.username)}` : `Follow @${esc(p.username)}`}">${on ? ICON.following + 'Following' : ICON.follow + 'Follow'}</button>`;
+}
+
+// Re-draw every follow button and the counts after a change.
+function paintFollows() {
+  document.querySelectorAll('[data-act=follow][data-id]').forEach(b => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = followBtn({ id: b.dataset.id, username: b.dataset.name }, b.classList.contains('wide') ? 'wide' : '');
+    if (tmp.firstElementChild) b.replaceWith(tmp.firstElementChild);
+  });
+  if (profileView && !profileView.missing) {
+    ui.nFollowers.textContent = profileView.followers;
+    ui.nFollowing.textContent = profileView.following;
+  }
 }
 
 // --------------------------------------------------------- account button
@@ -2141,40 +2286,59 @@ async function saveProfile(e) {
 }
 
 // -------------------------------------------------------------- routing
-// #/u/<username>            → that collector's collection
-// #/u/<username>/wishlist   → their wishlist
+// #/u/<username>             → that collector's collection
+// #/u/<username>/wishlist    → their wishlist
+// #/u/<username>/followers   → who follows them   (and /following)
+// #/activity                 → newest adds by everyone (and /following)
 function route() {
   if (location.hash.startsWith('#/coa/')) return;   // putter detail sits on top of whatever is open
-  const m = location.hash.match(/^#\/u\/([A-Za-z0-9_]{1,20})(?:\/(collection|wishlist))?\/?$/);
+  const m = location.hash.match(/^#\/u\/([A-Za-z0-9_]{1,20})(?:\/(collection|wishlist|followers|following))?\/?$/);
+  const a = location.hash.match(/^#\/activity(?:\/(everyone|following))?\/?$/);
   if (m) loadProfile(m[1].toLowerCase(), m[2] || 'collection');
-  else if (profileView) closeProfile();
+  else if (a) loadFeed(a[1] || 'everyone');
+  else if (!onGallery()) closeProfile();
 }
 
 function goGallery() {
-  if (!profileView && !location.hash) return;
+  if (onGallery() && !location.hash) return;
   history.pushState(null, '', location.pathname + location.search);
   closeProfile();
 }
 
 function goProfile(username, tab) {
-  const h = `#/u/${username}${tab === 'wishlist' ? '/wishlist' : ''}`;
+  const h = `#/u/${username}${tab && tab !== 'collection' ? '/' + tab : ''}`;
   if (location.hash === h) route(); else location.hash = h;
 }
 
-function showProfileShell() {
-  if (!profileView) galleryScroll = scrollY;
+function goFeed(tab) {
+  const h = tab === 'following' ? '#/activity/following' : '#/activity';
+  if (location.hash === h) route(); else location.hash = h;
+}
+
+// Swap the gallery out for the profile or the feed section.
+function showShell(section) {
+  if (!el.gallery.hidden) galleryScroll = scrollY;
   el.gallery.hidden = true;
   el.status.hidden = true;
   document.querySelector('.chips-wrap').hidden = true;
-  ui.profile.hidden = false;
+  if (section !== 'profile' && profileView) { profileView = null; ui.grid.innerHTML = ''; ui.people.innerHTML = ''; }
+  if (section !== 'feed' && feedView) { feedView = null; ui.feedList.innerHTML = ''; }
+  ui.profile.hidden = section !== 'profile';
+  ui.feed.hidden = section !== 'feed';
+  ui.activityBtn.classList.toggle('active', section === 'feed');
   closeDrawer();
   measureNav();
 }
 
 function closeProfile() {
   profileView = null;
+  feedView = null;
   ui.profile.hidden = true;
+  ui.feed.hidden = true;
   ui.grid.innerHTML = '';
+  ui.people.innerHTML = '';
+  ui.feedList.innerHTML = '';
+  ui.activityBtn.classList.remove('active');
   el.gallery.hidden = false;
   el.status.hidden = false;
   document.querySelector('.chips-wrap').hidden = false;
@@ -2182,22 +2346,32 @@ function closeProfile() {
   scrollTo(0, galleryScroll);
 }
 
-async function loadProfile(username, tab) {
+let profileReq = 0, feedReq = 0;
+
+async function loadProfile(username, tab, force = false) {
+  const req = ++profileReq;
   const firstOpen = !profileView;
-  showProfileShell();
+  showShell('profile');
   if (firstOpen) scrollTo(0, 0);
   if (!sb) return;
-  if (profileView?.profile.username !== username) {
-    ui.head.innerHTML = '';
-    ui.tabs.hidden = true;
-    ui.addForm.hidden = true;
-    ui.grid.innerHTML = '';
-    ui.pStatus.className = 'status';
-    ui.pStatus.innerHTML = '<span class="spinner"></span>Loading profile…';
+  if (!force && profileView?.profile.username === username && !profileView.missing) {
+    // Same collector, different tab: no refetch of the header.
+    profileView.tab = tab;
+    renderProfile();
+    return;
   }
+  ui.head.innerHTML = '';
+  ui.tabs.hidden = true;
+  ui.addForm.hidden = true;
+  ui.grid.innerHTML = '';
+  ui.people.innerHTML = '';
+  ui.people.hidden = true;
+  ui.pStatus.className = 'status';
+  ui.pStatus.innerHTML = '<span class="spinner"></span>Loading profile…';
 
   const { data: profile } = await sb.from('profiles')
     .select('id, username, bio, avatar_url, created_at').eq('username', username).maybeSingle();
+  if (req !== profileReq) return;
   if (!profile) {
     profileView = { profile: { username }, own: [], want: [], tab, missing: true };
     ui.head.innerHTML = '';
@@ -2209,15 +2383,21 @@ async function loadProfile(username, tab) {
     return;
   }
 
-  const [o, w] = await Promise.all([
+  const [o, w, fr, fg] = await Promise.all([
     sb.from('collection').select('coa').eq('user_id', profile.id).order('added_at', { ascending: false }),
     sb.from('wishlist').select('coa').eq('user_id', profile.id).order('added_at', { ascending: false }),
+    sb.from('follows').select('follower', { count: 'exact', head: true }).eq('followed', profile.id),
+    sb.from('follows').select('followed', { count: 'exact', head: true }).eq('follower', profile.id),
     loadIndex(),   // model names for the cards
   ]);
+  if (req !== profileReq || ui.profile.hidden) return;   // navigated away meanwhile
   profileView = {
     profile, tab,
     own:  (o.data || []).map(r => r.coa),
     want: (w.data || []).map(r => r.coa),
+    followers: fr.count || 0,
+    following: fg.count || 0,
+    people: null,
   };
   renderProfile();
 }
@@ -2236,22 +2416,70 @@ function renderProfile() {
        <div class="profile-meta"><b>${profileView.own.length}</b> in collection · <b>${profileView.want.length}</b> on wishlist · since ${esc(since)}</div>
      </div>
      <div class="profile-actions">
-       ${mine ? '<button class="btn" data-act="edit">Edit profile</button>' : ''}
+       ${mine ? '<button class="btn" data-act="edit">Edit profile</button>' : followBtn(p)}
        <button class="btn" data-act="share">Copy link</button>
      </div>`;
 
   ui.tabs.hidden = false;
   ui.nOwn.textContent = profileView.own.length;
   ui.nWant.textContent = profileView.want.length;
+  ui.nFollowers.textContent = profileView.followers;
+  ui.nFollowing.textContent = profileView.following;
   for (const t of ui.tabs.querySelectorAll('.tab')) {
     const on = t.dataset.tab === profileView.tab;
     t.classList.toggle('on', on);
     t.setAttribute('aria-selected', on);
   }
 
-  ui.addForm.hidden = !mine;
+  const people = PEOPLE_TABS.has(profileView.tab);
+  ui.addForm.hidden = !mine || people;
   ui.addBtn.textContent = profileView.tab === 'wishlist' ? 'Add to wishlist' : 'Add to collection';
-  renderGrid();
+  ui.grid.hidden = people;
+  ui.people.hidden = !people;
+  if (people) loadPeople(); else { ui.people.innerHTML = ''; renderGrid(); }
+}
+
+// Followers / following list for the open profile.
+async function loadPeople() {
+  const v = profileView;
+  const tab = v.tab;
+  ui.grid.innerHTML = '';
+  ui.people.innerHTML = '';
+  ui.pStatus.className = 'status';
+  ui.pStatus.innerHTML = '<span class="spinner"></span>Loading…';
+  const [mineCol, theirCol] = tab === 'followers' ? ['followed', 'follower'] : ['follower', 'followed'];
+  const { data: links } = await sb.from('follows').select(theirCol)
+    .eq(mineCol, v.profile.id).order('created_at', { ascending: false }).limit(500);
+  const ids = (links || []).map(r => r[theirCol]);
+  let people = [];
+  if (ids.length) {
+    const { data } = await sb.from('profiles').select('id, username, bio, avatar_url').in('id', ids);
+    const byId = new Map((data || []).map(p => [p.id, p]));
+    people = ids.map(id => byId.get(id)).filter(p => p?.username);
+  }
+  if (profileView !== v || v.tab !== tab) return;   // moved on while loading
+  renderPeople(people);
+}
+
+function renderPeople(people) {
+  const v = profileView;
+  const mine = !!me && me.id === v.profile.id;
+  ui.pStatus.innerHTML = '';
+  if (!people.length) {
+    const who = '@' + esc(v.profile.username);
+    ui.pStatus.innerHTML = v.tab === 'followers'
+      ? `<div class="profile-empty"><strong>No followers yet</strong>${mine ? 'Share your profile link so other collectors can find you.' : `Be the first to follow ${who}.`}</div>`
+      : `<div class="profile-empty"><strong>Not following anyone yet</strong>${mine ? 'Find collectors in <a class="byline-link" href="#/activity">Activity</a> and tap Follow.' : `${who} isn't following anyone yet.`}</div>`;
+    return;
+  }
+  ui.people.innerHTML = people.map(p =>
+    `<div class="person">
+       <a class="person-main" href="#/u/${esc(p.username)}">
+         ${avatarHTML(p, 'sm')}
+         <span class="person-text"><b>@${esc(p.username)}</b>${p.bio ? `<small>${esc(p.bio)}</small>` : ''}</span>
+       </a>
+       ${followBtn(p)}
+     </div>`).join('');
 }
 
 function renderGrid() {
@@ -2292,6 +2520,91 @@ async function addByNumber(e) {
   if (!isIndexed(n)) return toast(`${pad(n)} isn't in the registry index.`);
   const ok = await toggle(profileView.tab === 'wishlist' ? 'want' : 'own', n, { forceAdd: true });
   if (ok) ui.addInput.value = '';
+}
+
+// --------------------------------------------------------- activity feed
+const FEED_SIZE = 60;
+
+function ago(iso) {
+  const s = Math.max(0, (Date.now() - new Date(iso)) / 1000);
+  if (s < 60) return 'just now';
+  const m = s / 60, h = m / 60, d = h / 24;
+  if (m < 60) return `${Math.floor(m)}m`;
+  if (h < 24) return `${Math.floor(h)}h`;
+  if (d < 7)  return `${Math.floor(d)}d`;
+  return new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+async function loadFeed(tab) {
+  const req = ++feedReq;
+  const firstOpen = !feedView;
+  showShell('feed');
+  if (firstOpen) scrollTo(0, 0);
+  feedView = { tab };
+  for (const t of ui.feedTabs.querySelectorAll('.tab')) {
+    const on = t.dataset.tab === tab;
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-selected', on);
+  }
+  ui.feedList.innerHTML = '';
+  ui.feedStatus.className = 'status';
+  if (!sb) return;
+
+  if (tab === 'following') {
+    if (!me) {
+      ui.feedStatus.innerHTML = `<div class="profile-empty"><strong>See what the collectors you follow are adding</strong>
+        <button class="btn primary" data-act="signin" style="margin-top:14px">Sign in</button></div>`;
+      return;
+    }
+    if (!myFollowing.size) {
+      ui.feedStatus.innerHTML = `<div class="profile-empty"><strong>You're not following anyone yet</strong>
+        Open a collector's profile from <a class="byline-link" href="#/activity">Everyone</a> and tap Follow.</div>`;
+      return;
+    }
+  }
+
+  ui.feedStatus.innerHTML = '<span class="spinner"></span>Loading activity…';
+  const q = table => {
+    let r = sb.from(table).select('user_id, coa, added_at');
+    if (tab === 'following') r = r.in('user_id', [...myFollowing]);
+    return r.order('added_at', { ascending: false }).limit(FEED_SIZE);
+  };
+  const [o, w] = await Promise.all([q('collection'), q('wishlist'), loadIndex()]);
+  const rows = [
+    ...(o.data || []).map(r => ({ ...r, kind: 'own' })),
+    ...(w.data || []).map(r => ({ ...r, kind: 'want' })),
+  ].sort((a, b) => (a.added_at < b.added_at ? 1 : -1)).slice(0, FEED_SIZE);
+
+  const ids = [...new Set(rows.map(r => r.user_id))];
+  const people = new Map();
+  if (ids.length) {
+    const { data } = await sb.from('profiles').select('id, username, avatar_url').in('id', ids);
+    for (const p of data || []) people.set(p.id, p);
+  }
+  if (req !== feedReq || !feedView) return;   // moved on while loading
+
+  // Only people who finished setting up a profile, and only putters we index.
+  const items = rows.filter(r => people.get(r.user_id)?.username && isIndexed(r.coa));
+  ui.feedStatus.innerHTML = '';
+  if (!items.length) {
+    ui.feedStatus.innerHTML = `<div class="profile-empty"><strong>Nothing yet</strong>${tab === 'following'
+      ? "The collectors you follow haven't added anything yet." : 'Be the first: tap ★ or ♥ on any putter.'}</div>`;
+    return;
+  }
+  const frag = document.createDocumentFragment();
+  for (const r of items) {
+    const p = people.get(r.user_id);
+    const item = document.createElement('div');
+    item.className = 'feed-item';
+    item.innerHTML =
+      `<a class="feed-who" href="#/u/${esc(p.username)}">${avatarHTML(p, 'xs')}
+         <span class="feed-line"><b>@${esc(p.username)}</b> ${r.kind === 'own' ? 'added to their collection' : 'is hunting this'}
+         <span class="feed-when">· ${esc(ago(r.added_at))}</span></span></a>`;
+    item.appendChild(card(r.coa));
+    frag.appendChild(item);
+  }
+  ui.feedList.appendChild(frag);
+  ui.feedList.querySelectorAll('img').forEach(im => { imgObserver.observe(im); keepObserver.observe(im); });
 }
 
 // ------------------------------------------------------------ wiring
@@ -2348,18 +2661,36 @@ function wireUI() {
     if (act === 'edit') openEdit();
     if (act === 'share') {
       const url = `${location.origin}${location.pathname}#/u/${profileView.profile.username}` +
-                  (profileView.tab === 'wishlist' ? '/wishlist' : '');
+                  (profileView.tab === 'collection' ? '' : '/' + profileView.tab);
       try { await navigator.clipboard.writeText(url); toast('Link copied'); }
       catch { prompt('Copy this link:', url); }
     }
   });
   ui.addForm.addEventListener('submit', addByNumber);
 
+  // Follow buttons live in the profile header and in people lists.
+  for (const box of [ui.head, ui.people]) {
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-act=follow]');
+      if (b) toggleFollow({ id: b.dataset.id, username: b.dataset.name });
+    });
+  }
+
+  ui.activityBtn.addEventListener('click', () => { closeDrawer(); goFeed('everyone'); });
+  ui.feedBack.addEventListener('click', goGallery);
+  ui.feedTabs.addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (t && feedView && t.dataset.tab !== feedView.tab) goFeed(t.dataset.tab);
+  });
+  ui.feedStatus.addEventListener('click', e => {
+    if (e.target.closest('[data-act=signin]')) openSignIn('Sign in to follow collectors and see what they add.');
+  });
+
   // Using the gallery controls while a profile is open takes you back.
   document.addEventListener('click', e => {
-    if (profileView && e.target.closest('.chip, #randomBtn, #seqBtn, #newestBtn')) goGallery();
+    if (!onGallery() && e.target.closest('.chip, #randomBtn, #seqBtn, #newestBtn')) goGallery();
   }, true);
-  el.search.addEventListener('input', () => { if (profileView) goGallery(); });
+  el.search.addEventListener('input', () => { if (!onGallery()) goGallery(); });
 }
 
 let toastTimer;
