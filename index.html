@@ -2,6 +2,23 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <script>
+    // Phones have no console, so if the gallery fails to start, say why on
+    // the page with a retry button instead of spinning forever.
+    window.__esgErr = function (msg) {
+      if (window.__esgReady) return;
+      var show = function () {
+        var c = document.getElementById('counter'), s = document.getElementById('status');
+        if (c) c.textContent = "Couldn't load the registry";
+        if (s) s.innerHTML = '<div class="load-err"><strong>Couldn\'t load the registry</strong>' +
+          String(msg).replace(/[<>&]/g, '') +
+          '<br><button class="btn primary" onclick="location.reload()">Try again</button></div>';
+      };
+      document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', show) : show();
+    };
+    window.addEventListener('error', function (e) { if (e.message) window.__esgErr(e.message); });
+    setTimeout(function () { window.__esgErr('It\'s taking longer than it should. Check your connection.'); }, 25000);
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Endless Scotty Gallery</title>
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -186,6 +203,10 @@
       font-size: 14px;
     }
     .status.empty { padding-top: 80px; }
+    .notes-retry { color: #FFDD00; text-decoration: underline; font-size: inherit; }
+    .load-err { text-align: center; color: #888; font-size: 14px; line-height: 1.5; padding: 50px 20px; }
+    .load-err strong { display: block; color: #fff; font-size: 17px; font-weight: 500; margin-bottom: 8px; }
+    .load-err .btn { margin-top: 16px; }
     .status.empty strong { color: #fff; display: block; font-size: 17px; margin-bottom: 8px; font-weight: 500; }
 
     .spinner {
@@ -1065,7 +1086,9 @@ function undelta(arr) {
 
 // ------------------------------------------------------------ loading
 async function loadGallery() {
-  const buf = await (await fetch('data/gallery.bin')).arrayBuffer();
+  const r = await fetch('data/gallery.bin');
+  if (!r.ok) throw new Error(`gallery.bin: HTTP ${r.status}`);
+  const buf = await r.arrayBuffer();
   MASK = new Uint8Array(buf);
   COAS = [];
   for (let i = 0; i < MASK.length; i++) if (MASK[i] & 1) COAS.push(i);
@@ -1073,7 +1096,9 @@ async function loadGallery() {
 }
 
 async function loadFilters() {
-  const data = await (await fetch('data/filters.json')).json();
+  const r = await fetch('data/filters.json');
+  if (!r.ok) throw new Error(`filters.json: HTTP ${r.status}`);
+  const data = await r.json();
   filterSets = {};
   for (const [name, o] of Object.entries(data)) {
     filterSets[name] = { set: new Set(undelta(o.d)), count: o.count,
@@ -1089,7 +1114,10 @@ function loadIndex() {
   if (indexLoading) return indexLoading;
 
   indexLoading = fetch('data/search.json')
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error(`search.json: HTTP ${r.status}`);
+      return r.json();
+    })
     .then(s => {
       const coas = undelta(s.c);
       const hay = new Array(coas.length);
@@ -1102,6 +1130,11 @@ function loadIndex() {
       for (let i = 0; i < coas.length; i++) posOf.set(coas[i], i);
       index = { coas, hay, models: s.models, modelOf, notes: s.n, posOf };
       return index;
+    })
+    .catch(e => {
+      indexLoading = null;   // let the next call try again instead of failing forever
+      console.error(e);
+      throw e;
     });
   return indexLoading;
 }
@@ -1637,6 +1670,20 @@ function openDetail(coa, list, variant) {
   showDetail(coa, variant);
 }
 
+// Notes and model names come from search.json. Retry once on a hiccup,
+// then offer a button rather than leaving "Loading notes…" up forever.
+function loadNotes(coa, fillText, tries = 0) {
+  loadIndex().then(() => { if (dt.coa === coa) fillText(); }).catch(() => {
+    if (dt.coa !== coa) return;
+    if (tries < 1) return setTimeout(() => loadNotes(coa, fillText, tries + 1), 1500);
+    dt.notes.innerHTML = "Couldn't load the notes. <button class=\"link-btn notes-retry\">Try again</button>";
+    dt.notes.querySelector('button').onclick = () => {
+      dt.notes.textContent = 'Loading notes…';
+      loadNotes(coa, fillText, 0);
+    };
+  });
+}
+
 function showDetail(coa, variant) {
   dt.coa = coa;
   dt.photos = variantsOf(coa);
@@ -1666,7 +1713,7 @@ function showDetail(coa, variant) {
     dt.notes.classList.toggle('muted', !n);
   };
   fillText();
-  if (!index) loadIndex().then(() => { if (dt.coa === coa) fillText(); });
+  if (!index) loadNotes(coa, fillText);
 
   dt.actions.innerHTML = '';
   dt.actions.dataset.coa = coa;
@@ -1784,8 +1831,15 @@ function flash(text) {
 // -------------------------------------------------------------- boot
 (async function init() {
   el.status.innerHTML = '<span class="spinner"></span>Loading registry…';
-  await loadGallery();
-  await loadFilters();
+  try {
+    await loadGallery();
+    await loadFilters();
+  } catch (e) {
+    console.error(e);
+    window.__esgErr(e && e.message || e);
+    return;
+  }
+  window.__esgReady = true;
 
   view = COAS.slice();
   updateCounter(view.length, false);
@@ -1798,9 +1852,9 @@ function flash(text) {
   // it — makes the first search instant and fills in model names.
   const net = navigator.connection;
   const cheap = !net || (!net.saveData && !/2g/.test(net.effectiveType || ''));
-  if (cheap && 'requestIdleCallback' in window) {
-    requestIdleCallback(() => loadIndex(), { timeout: 4000 });
-  }
+  // Safari has no requestIdleCallback; warm it a moment after first paint.
+  const warm = () => loadIndex().catch(() => {});
+  if (cheap) 'requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 4000 }) : setTimeout(warm, 2000);
 })();
 </script>
 
