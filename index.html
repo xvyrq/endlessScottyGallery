@@ -163,6 +163,13 @@
     }
     .putter-card img.loaded { opacity: 1; }
     .putter-card.dead { display: none; }
+    /* No photos online for this COA: a dimmed, grayscale logo stands in. */
+    .putter-card.nophoto img, .dt-stage img.nophoto, .dt-thumb img.nophoto {
+      object-fit: contain; box-sizing: border-box; padding: 24%;
+      filter: grayscale(1) brightness(1.4); opacity: 0.25;
+    }
+    .putter-card.nophoto img.loaded, .dt-stage img.nophoto.loaded { opacity: 0.25; }
+    .putter-card.nophoto .card-count { display: none; }
 
     .skeleton {
       position: absolute; inset: 0;
@@ -1059,6 +1066,7 @@ let sort = 'seq';
 let active = new Set();   // active filter names
 let query = '';
 
+const NOPHOTO = '/icons/logo-putter.svg';   // stand-in when a COA has no photos online
 const pad = n => 'A' + String(n).padStart(6, '0');
 const thumb = (n, v) => `${MEDIA}${pad(n)}${v}_tn.jpg`;
 const full  = (n, v) => `${MEDIA}${pad(n)}${v}.jpg`;
@@ -1408,7 +1416,12 @@ function card(coa, variant) {
       img.dataset.src = full(coa, vs[i]);
       img.src = img.dataset.src;
     } else {
-      c.classList.add('dead');
+      // No photos online: show the logo instead of dropping the card.
+      img.onerror = null;
+      c.classList.add('nophoto');
+      img.alt = `No photos online for ${pad(coa)}`;
+      img.dataset.src = NOPHOTO;
+      img.src = NOPHOTO;
     }
   };
 
@@ -1724,7 +1737,7 @@ function showDetail(coa, variant) {
     const b = document.createElement('button');
     b.className = 'dt-thumb';
     b.setAttribute('aria-label', `Photo ${k + 1}`);
-    b.innerHTML = `<img src="${thumb(coa, v)}" alt="" loading="lazy" onerror="this.src='${full(coa, v)}';this.onerror=null">`;
+    b.innerHTML = `<img src="${thumb(coa, v)}" alt="" loading="lazy" onerror="this.onerror=function(){this.onerror=null;this.classList.add('nophoto');this.src=NOPHOTO};this.src='${full(coa, v)}'">`;
     b.onclick = () => showPhoto(k);
     dt.thumbs.appendChild(b);
   });
@@ -1735,9 +1748,15 @@ function showDetail(coa, variant) {
 function showPhoto(k) {
   dt.p = k;
   const v = dt.photos[k];
-  dt.img.classList.remove('loaded');
+  dt.img.classList.remove('loaded', 'nophoto');
   dt.img.onload = () => dt.img.classList.add('loaded');
-  dt.img.onerror = () => dt.img.classList.add('loaded');
+  dt.img.onerror = () => {
+    // This photo isn't online: show the logo in its place.
+    dt.img.onerror = null;
+    dt.img.classList.add('nophoto');
+    dt.img.alt = `No photo online for ${pad(dt.coa)}`;
+    dt.img.src = NOPHOTO;
+  };
   dt.img.alt = `Scotty Cameron ${pad(dt.coa)}, photo ${k + 1} of ${dt.photos.length}`;
   dt.img.src = full(dt.coa, v);
   const many = dt.photos.length > 1;
